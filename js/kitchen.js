@@ -3802,30 +3802,20 @@
       const catSelect = document.getElementById('pantry-detail-category-select');
       if (catSelect) catSelect.value = catVal;
 
-      const catLabelMap = {
-        'protein': { icon: '🥩', label: 'Protein' },
-        'dairy': { icon: '🥛', label: 'Dairy' },
-        'vegetables': { icon: '🥦', label: 'Veggies' },
-        'fruits': { icon: '🍎', label: 'Fruits' },
-        'grains': { icon: '🌾', label: 'Grains' },
-        'baking': { icon: '🧁', label: 'Baking' },
-        'spices': { icon: '🧂', label: 'Spices & Oils' },
-        'snacks': { icon: '🍿', label: 'Snacks & Nuts' },
-        'beverages': { icon: '🥤', label: 'Beverages' },
-        'leftovers': { icon: '🍲', label: 'Leftovers' },
-        'supplements': { icon: '💊', label: 'Supplements' }
-      };
+      const catInfo = (typeof getPantryFoodTypeMeta === 'function')
+        ? getPantryFoodTypeMeta(catVal)
+        : { id: catVal, icon: '🥦', shortLabel: catVal, label: catVal };
 
       const pillIcon = document.getElementById('pantry-pill-category-icon');
       const pillLabel = document.getElementById('pantry-pill-category-label');
-      const catInfo = catLabelMap[catVal] || { icon: '🥦', label: catVal };
       if (pillIcon) pillIcon.textContent = catInfo.icon;
-      if (pillLabel) pillLabel.textContent = catInfo.label;
+      if (pillLabel) pillLabel.textContent = catInfo.shortLabel || catInfo.label;
 
-      Object.keys(catLabelMap).forEach(c => {
-        const btn = document.getElementById(`btn-pantry-cat-${c}`);
+      const allCats = (typeof PANTRY_FOOD_TYPES !== 'undefined') ? PANTRY_FOOD_TYPES : [];
+      allCats.forEach(c => {
+        const btn = document.getElementById(`btn-pantry-cat-${c.id}`);
         if (!btn) return;
-        if (c === catVal) {
+        if (c.id === catInfo.id) {
           btn.className = "h-14 p-1.5 rounded-xl border border-pastel-butter bg-pastel-butter/20 text-white font-bold text-center text-[10px] shadow-sm flex flex-col items-center justify-center gap-0.5";
         } else {
           btn.className = "h-14 p-1.5 rounded-xl bg-dark-elevated border border-dark-border text-slate-400 text-center text-[10px] flex flex-col items-center justify-center gap-0.5";
@@ -3843,28 +3833,20 @@
 
     function setPantryDetailStorage(storageType) {
       if (state.activePantryDetailItem) state.activePantryDetailItem.storage = storageType;
-      const zones = ['fridge-crisper', 'fridge-main', 'fridge-door', 'freezer', 'counter', 'cupboard', 'pantry', 'spices'];
-      const zoneLabels = {
-        'fridge-crisper': { icon: '🥬', label: 'Crisper' },
-        'fridge-main': { icon: '❄️', label: 'Fridge' },
-        'fridge-door': { icon: '🫙', label: 'Door' },
-        'freezer': { icon: '🧊', label: 'Freezer' },
-        'counter': { icon: '🧺', label: 'Counter' },
-        'cupboard': { icon: '🚪', label: 'Cupboard' },
-        'pantry': { icon: '🥫', label: 'Pantry' },
-        'spices': { icon: '🧂', label: 'Spices' }
-      };
+      const zoneInfo = (typeof getPantryZoneMeta === 'function')
+        ? getPantryZoneMeta(storageType)
+        : { id: storageType, icon: '❄️', shortLabel: storageType, label: storageType };
 
       const pillIcon = document.getElementById('pantry-pill-storage-icon');
       const pillLabel = document.getElementById('pantry-pill-storage-label');
-      const zoneInfo = zoneLabels[storageType] || { icon: '❄️', label: storageType };
       if (pillIcon) pillIcon.textContent = zoneInfo.icon;
-      if (pillLabel) pillLabel.textContent = zoneInfo.label;
+      if (pillLabel) pillLabel.textContent = zoneInfo.shortLabel || zoneInfo.label;
 
-      zones.forEach(s => {
-        const btn = document.getElementById(`btn-pantry-storage-${s}`);
+      const allZones = (typeof PANTRY_ZONES !== 'undefined') ? PANTRY_ZONES : [];
+      allZones.forEach(s => {
+        const btn = document.getElementById(`btn-pantry-storage-${s.id}`);
         if (!btn) return;
-        if (s === storageType) {
+        if (s.id === zoneInfo.id) {
           btn.className = "h-14 p-1.5 rounded-xl border border-pastel-sky bg-pastel-sky/20 text-white font-bold text-center text-[10px] shadow-sm flex flex-col items-center justify-center gap-0.5";
         } else {
           btn.className = "h-14 p-1.5 rounded-xl bg-dark-elevated border border-dark-border text-slate-400 text-center text-[10px] flex flex-col items-center justify-center gap-0.5";
@@ -3875,25 +3857,20 @@
 
     function setPantryDetailFormat(formatType) {
       if (state.activePantryDetailItem) state.activePantryDetailItem.format = formatType;
-      const formats = ['fresh', 'canned', 'frozen', 'dried', 'cooked'];
-      const formatLabels = {
-        'fresh': { icon: '🌿', label: 'Fresh' },
-        'canned': { icon: '🥫', label: 'Canned' },
-        'frozen': { icon: '🧊', label: 'Frozen' },
-        'dried': { icon: '🌾', label: 'Dried' },
-        'cooked': { icon: '🍳', label: 'Cooked' }
-      };
+      const fmtInfo = (typeof getPantryFormatMeta === 'function')
+        ? getPantryFormatMeta(formatType)
+        : { id: formatType, icon: '🌿', shortLabel: formatType, label: formatType };
 
       const pillIcon = document.getElementById('pantry-pill-format-icon');
       const pillLabel = document.getElementById('pantry-pill-format-label');
-      const fmtInfo = formatLabels[formatType] || { icon: '🌿', label: formatType };
       if (pillIcon) pillIcon.textContent = fmtInfo.icon;
-      if (pillLabel) pillLabel.textContent = fmtInfo.label;
+      if (pillLabel) pillLabel.textContent = fmtInfo.shortLabel || fmtInfo.label;
 
-      formats.forEach(f => {
-        const btn = document.getElementById(`btn-pantry-format-${f}`);
+      const allFormats = (typeof PANTRY_FORMATS !== 'undefined') ? PANTRY_FORMATS : [];
+      allFormats.forEach(f => {
+        const btn = document.getElementById(`btn-pantry-format-${f.id}`);
         if (!btn) return;
-        if (f === formatType) {
+        if (f.id === fmtInfo.id) {
           btn.className = "h-14 p-1.5 rounded-xl border border-pastel-mint bg-pastel-mint/20 text-white font-bold text-center text-[10px] shadow-sm flex flex-col items-center justify-center gap-0.5";
         } else {
           btn.className = "h-14 p-1.5 rounded-xl bg-dark-elevated border border-dark-border text-slate-400 text-center text-[10px] flex flex-col items-center justify-center gap-0.5";

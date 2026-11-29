@@ -15,37 +15,115 @@
     };
 
     const PANTRY_ZONES = [
-      { id: 'fridge-crisper', label: 'Crisper', icon: '🥬', calmGroup: 'fridge' },
-      { id: 'fridge-main', label: 'Fridge Main', icon: '❄️', calmGroup: 'fridge' },
-      { id: 'fridge-door', label: 'Fridge Door', icon: '🫙', calmGroup: 'fridge' },
-      { id: 'freezer', label: 'Freezer', icon: '🧊', calmGroup: 'freezer' },
-      { id: 'counter', label: 'Counter', icon: '🧺', calmGroup: 'pantry' },
-      { id: 'cupboard', label: 'Cupboard', icon: '🚪', calmGroup: 'pantry' },
-      { id: 'pantry', label: 'Dry Pantry', icon: '🥫', calmGroup: 'pantry' },
-      { id: 'spices', label: 'Spices', icon: '🧂', calmGroup: 'spices' }
+      { id: 'fridge-crisper', label: 'Crisper', shortLabel: 'Crisper', icon: '🥬', calmGroup: 'fridge' },
+      { id: 'fridge-main', label: 'Fridge', shortLabel: 'Fridge', icon: '❄️', calmGroup: 'fridge' },
+      { id: 'fridge-door', label: 'Fridge Door', shortLabel: 'Door', icon: '🫙', calmGroup: 'fridge' },
+      { id: 'freezer', label: 'Freezer', shortLabel: 'Freezer', icon: '🧊', calmGroup: 'freezer' },
+      { id: 'counter', label: 'Counter', shortLabel: 'Counter', icon: '🧺', calmGroup: 'pantry' },
+      { id: 'cupboard', label: 'Cupboard', shortLabel: 'Cupboard', icon: '🚪', calmGroup: 'pantry' },
+      { id: 'pantry', label: 'Dry Pantry', shortLabel: 'Pantry', icon: '🥫', calmGroup: 'pantry' },
+      { id: 'spices', label: 'Spices', shortLabel: 'Spices', icon: '🧂', calmGroup: 'spices' }
     ];
 
     const PANTRY_FORMATS = [
-      { id: 'fresh', label: 'Fresh / Raw', icon: '🌿', colorClass: 'text-emerald-400' },
-      { id: 'canned', label: 'Canned / Jarred', icon: '🥫', colorClass: 'text-amber-300' },
-      { id: 'frozen', label: 'Frozen', icon: '🧊', colorClass: 'text-pastel-sky' },
-      { id: 'dried', label: 'Dried / Dry Goods', icon: '🌾', colorClass: 'text-pastel-butter' },
-      { id: 'cooked', label: 'Cooked / Leftovers', icon: '🍳', colorClass: 'text-orange-300' }
+      { id: 'fresh', label: 'Fresh / Raw', shortLabel: 'Fresh', icon: '🌿', colorClass: 'text-emerald-400' },
+      { id: 'canned', label: 'Canned / Jarred', shortLabel: 'Canned', icon: '🥫', colorClass: 'text-amber-300' },
+      { id: 'frozen', label: 'Frozen', shortLabel: 'Frozen', icon: '🧊', colorClass: 'text-pastel-sky' },
+      { id: 'dried', label: 'Dried / Dry Goods', shortLabel: 'Dried', icon: '🌾', colorClass: 'text-pastel-butter' },
+      { id: 'cooked', label: 'Cooked / Leftovers', shortLabel: 'Cooked', icon: '🍳', colorClass: 'text-orange-300' }
     ];
 
     const PANTRY_FOOD_TYPES = [
-      { id: 'protein', label: 'Proteins & Meats', shortLabel: 'Protein', icon: '🥩', colorClass: 'text-rose-400' },
-      { id: 'dairy', label: 'Dairy & Alternatives', shortLabel: 'Dairy', icon: '🥛', colorClass: 'text-pastel-sky' },
-      { id: 'vegetables', label: 'Vegetables & Greens', shortLabel: 'Veggies', icon: '🥦', colorClass: 'text-emerald-400' },
-      { id: 'fruits', label: 'Fruits & Berries', shortLabel: 'Fruits', icon: '🍎', colorClass: 'text-pastel-coral' },
-      { id: 'grains', label: 'Grains, Breads & Starches', shortLabel: 'Grains', icon: '🌾', colorClass: 'text-pastel-butter' },
+      { id: 'protein', label: 'Protein', shortLabel: 'Protein', icon: '🥩', colorClass: 'text-rose-400' },
+      { id: 'dairy', label: 'Dairy', shortLabel: 'Dairy', icon: '🥛', colorClass: 'text-pastel-sky' },
+      { id: 'vegetables', label: 'Vegetables', shortLabel: 'Veggies', icon: '🥦', colorClass: 'text-emerald-400' },
+      { id: 'fruits', label: 'Fruits', shortLabel: 'Fruits', icon: '🍎', colorClass: 'text-pastel-coral' },
+      { id: 'grains', label: 'Grains', shortLabel: 'Grains', icon: '🌾', colorClass: 'text-pastel-butter' },
       { id: 'baking', label: 'Baking & Staples', shortLabel: 'Baking', icon: '🧁', colorClass: 'text-pastel-butter' },
       { id: 'spices', label: 'Spices, Oils & Condiments', shortLabel: 'Spices & Oils', icon: '🧂', colorClass: 'text-pastel-lavender' },
       { id: 'snacks', label: 'Snacks, Nuts & Seeds', shortLabel: 'Snacks & Nuts', icon: '🍿', colorClass: 'text-pastel-peach' },
-      { id: 'beverages', label: 'Beverages & Drinks', shortLabel: 'Beverages', icon: '🥤', colorClass: 'text-pastel-sky' },
-      { id: 'leftovers', label: 'Leftovers & Prepared Meals', shortLabel: 'Leftovers', icon: '🍲', colorClass: 'text-emerald-400' },
+      { id: 'beverages', label: 'Beverages', shortLabel: 'Beverages', icon: '🥤', colorClass: 'text-pastel-sky' },
+      { id: 'leftovers', label: 'Leftovers', shortLabel: 'Leftovers', icon: '🍲', colorClass: 'text-emerald-400' },
       { id: 'supplements', label: 'Supplements & Medications', shortLabel: 'Supplements', icon: '💊', colorClass: 'text-pastel-mint' }
     ];
+
+    function getPantryZoneMeta(id) {
+      let norm = (id || 'fridge-main').toLowerCase().trim();
+      if (norm === 'fridge') norm = 'fridge-main';
+      else if (norm === 'frozen') norm = 'freezer';
+      else if (norm === 'shelf') norm = 'pantry';
+      else if (norm === 'crisper') norm = 'fridge-crisper';
+      else if (norm === 'door') norm = 'fridge-door';
+      return PANTRY_ZONES.find(z => z.id === norm) || PANTRY_ZONES[1];
+    }
+
+    function getPantryFormatMeta(id) {
+      const norm = (id || 'fresh').toLowerCase().trim();
+      return PANTRY_FORMATS.find(f => f.id === norm) || PANTRY_FORMATS[0];
+    }
+
+    function getPantryFoodTypeMeta(id) {
+      let norm = (id || 'vegetables').toLowerCase().trim();
+      if (norm === 'produce') norm = 'vegetables';
+      else if (norm === 'condiments') norm = 'spices';
+      return PANTRY_FOOD_TYPES.find(t => t.id === norm) || PANTRY_FOOD_TYPES[2];
+    }
+
+    function buildPantrySelectOptionsHtml(list, selectedVal, useShortLabel = false) {
+      return (list || []).map(item => {
+        const lbl = useShortLabel ? (item.shortLabel || item.label) : item.label;
+        const sel = item.id === selectedVal ? ' selected' : '';
+        return `<option value="${item.id}"${sel}>${item.icon} ${lbl}</option>`;
+      }).join('');
+    }
+
+    function syncAllKitchenSelectsFromRegistry() {
+      const syncSelect = (id, list, useShortLabel = false) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = buildPantrySelectOptionsHtml(list, prev, useShortLabel);
+        if (prev && Array.from(el.options).some(o => o.value === prev)) {
+          el.value = prev;
+        }
+      };
+
+      // Category selects across the app
+      ['shopping-input-cat', 'custom-food-input-cat', 'verify-item-category-select', 'manual-nut-cat', 'ai-dish-category-input'].forEach(id => {
+        syncSelect(id, PANTRY_FOOD_TYPES, false);
+      });
+      syncSelect('pantry-detail-category-select', PANTRY_FOOD_TYPES, true);
+
+      // Format selects
+      syncSelect('manual-nut-format', PANTRY_FORMATS, false);
+
+      // Storage / zone selects
+      ['custom-food-input-storage', 'manual-nut-storage', 'ai-dish-storage-input'].forEach(id => {
+        syncSelect(id, PANTRY_ZONES, false);
+      });
+
+      // Sync Pantry Detail chip buttons so icons & labels always match registry
+      PANTRY_ZONES.forEach(z => {
+        const btn = document.getElementById(`btn-pantry-storage-${z.id}`);
+        if (btn) btn.innerHTML = `<span class="text-base leading-none">${z.icon}</span><span class="text-[10px] truncate w-full text-center">${z.shortLabel || z.label}</span>`;
+      });
+      PANTRY_FORMATS.forEach(f => {
+        const btn = document.getElementById(`btn-pantry-format-${f.id}`);
+        if (btn) btn.innerHTML = `<span class="text-base leading-none">${f.icon}</span><span class="text-[10px] truncate w-full text-center">${f.shortLabel || f.label}</span>`;
+      });
+      PANTRY_FOOD_TYPES.forEach(t => {
+        const btn = document.getElementById(`btn-pantry-cat-${t.id}`);
+        if (btn) btn.innerHTML = `<span class="text-base leading-none">${t.icon}</span><span class="text-[10px] truncate w-full text-center">${t.shortLabel || t.label}</span>`;
+        const filterBtn = document.getElementById(`btn-ptype-${t.id}`);
+        if (filterBtn) filterBtn.textContent = `${t.icon} ${t.shortLabel || t.label}`;
+      });
+
+      const chefDairy = document.getElementById('chef-cat-btn-dairy');
+      if (chefDairy) {
+        const dairyMeta = getPantryFoodTypeMeta('dairy');
+        chefDairy.textContent = `${dairyMeta.icon} ${dairyMeta.shortLabel || dairyMeta.label}`;
+      }
+    }
 
     const state = {
       activeTab: 'timeline',

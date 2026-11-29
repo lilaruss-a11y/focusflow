@@ -2,28 +2,28 @@
 // - The app page (index.html): network-first, falls back to the cached copy when offline.
 // - Libraries from CDNs (Tailwind, Lucide, Firebase SDK, fonts): cache-first.
 // - Google sign-in, Firestore and other API traffic is never touched (always goes to the network).
-const CACHE_VERSION = 'focusflow-v149-clean-collapsible-recipe-nutrition';
+const CACHE_VERSION = 'focusflow-v150-central-kitchen-icon-registry';
 const APP_SHELL = [
   './',
   './index.html',
-  './css/styles.css?v=149',
+  './css/styles.css?v=150',
   './data/family-cookbook.js?v=48',
   './data/usda-foods.js?v=138',
   './js/audio.js?v=137',
-  './js/state.js?v=145',
+  './js/state.js?v=150',
   './js/sync.js?v=48',
   './js/timeline.js?v=48',
   './js/calendar-categories.js?v=48',
-  './js/kitchen.js?v=148',
+  './js/kitchen.js?v=150',
   './js/recipes.js?v=149',
-  './js/shopping.js?v=139',
+  './js/shopping.js?v=150',
   './js/chef.js?v=137',
   './js/body-profile.js?v=94',
   './js/nutrition.js?v=148',
   './js/barcode.js?v=137',
   './js/health.js?v=94',
   './js/biometrics.js?v=94',
-  './js/app.js?v=145',
+  './js/app.js?v=150',
   './assets/icons/favicon.ico',
   './assets/icons/apple-touch-icon.png',
   './assets/icons/icon-192.png',

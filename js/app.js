@@ -1164,6 +1164,7 @@ Goal: Please inspect index.html, index the codebase, and suggest next upgrades (
       try { ffRegisterServiceWorker(); } catch (e) {}
       try { Promise.resolve(initCloudSync()).catch(() => {}); } catch (e) {}
       try { loadAppState(); } catch (e) { console.error("Error loading app state:", e); }
+      try { if (typeof syncAllKitchenSelectsFromRegistry === 'function') syncAllKitchenSelectsFromRegistry(); } catch (e) {}
       try { populateCalendarCategoriesDropdowns(); } catch (e) {}
       try { renderConnectedCalendars(); } catch (e) {}
       try { renderTimeline(); } catch (e) { console.error("Error rendering timeline:", e); }

@@ -8,8 +8,8 @@
     const SHOPPING_AISLES = [
       { key: 'produce', label: 'Produce (Fruits & Veggies)', icon: '🥦', color: 'text-pastel-mint' },
       { key: 'protein', label: 'Meat, Poultry & Seafood', icon: '🥩', color: 'text-pastel-peach' },
-      { key: 'dairy', label: 'Dairy, Eggs & Cheese', icon: '🧀', color: 'text-pastel-butter' },
-      { key: 'grains', label: 'Bakery, Grains & Pasta', icon: '🍞', color: 'text-amber-300' },
+      { key: 'dairy', label: 'Dairy, Eggs & Cheese', icon: '🥛', color: 'text-pastel-butter' },
+      { key: 'grains', label: 'Bakery, Grains & Pasta', icon: '🌾', color: 'text-amber-300' },
       { key: 'condiments', label: 'Canned, Sauces & Pantry Staples', icon: '🥫', color: 'text-pastel-sky' },
       { key: 'frozen', label: 'Frozen Foods', icon: '🧊', color: 'text-sky-300' },
       { key: 'other', label: 'Snacks, Drinks & Household', icon: '🛒', color: 'text-pastel-lavender' }
@@ -846,28 +846,18 @@ function renderIncomingGroceriesApprovalList(items) {
           </select>
         </div>
 
-        <!-- Food Type Selector (9 Food Types) -->
+        <!-- Food Type Selector (Centralized Food Types) -->
         <select onchange="updateGroceryCategory(${idx}, this.value)" class="bg-dark-elevated border border-dark-border rounded-xl px-2.5 py-1 text-slate-200 text-[11px] focus:border-pastel-sky focus:outline-none font-semibold" title="Food Type">
-          <option value="protein" ${item.category === 'protein' ? 'selected' : ''}>🥩 Protein &amp; Meat</option>
-          <option value="dairy" ${item.category === 'dairy' ? 'selected' : ''}>🥛 Dairy &amp; Alternatives</option>
-          <option value="vegetables" ${(item.category === 'vegetables' || item.category === 'produce') ? 'selected' : ''}>🥦 Vegetables &amp; Greens</option>
-          <option value="fruits" ${item.category === 'fruits' ? 'selected' : ''}>🍎 Fruits &amp; Berries</option>
-          <option value="grains" ${item.category === 'grains' ? 'selected' : ''}>🌾 Grains &amp; Breads</option>
-          <option value="canned" ${item.category === 'canned' ? 'selected' : ''}>🥫 Canned &amp; Jarred</option>
-          <option value="baking" ${(item.category === 'baking' || item.category === 'condiments') ? 'selected' : ''}>🧂 Baking, Oils &amp; Spices</option>
-          <option value="snacks" ${item.category === 'snacks' ? 'selected' : ''}>🍿 Snacks &amp; Drinks</option>
-          <option value="leftovers" ${item.category === 'leftovers' ? 'selected' : ''}>🍲 Leftovers &amp; Meals</option>
+          ${(typeof buildPantrySelectOptionsHtml === 'function' && typeof PANTRY_FOOD_TYPES !== 'undefined')
+            ? buildPantrySelectOptionsHtml(PANTRY_FOOD_TYPES, (item.category === 'produce' ? 'vegetables' : (item.category === 'condiments' ? 'spices' : item.category)), false)
+            : `<option value="protein">🥩 Protein</option>`}
         </select>
 
-        <!-- Storage Location Selector (7 Physical Kitchen Storage Zones) -->
+        <!-- Storage Location Selector (Centralized Kitchen Storage Zones) -->
         <select onchange="updateGroceryStorage(${idx}, this.value)" class="bg-dark-elevated border border-dark-border rounded-xl px-2.5 py-1 text-slate-200 text-[11px] font-bold focus:border-pastel-sky focus:outline-none" title="Kitchen Storage Zone">
-          <option value="fridge-crisper" ${item.storage === 'fridge-crisper' ? 'selected' : ''}>🥬 Crisper</option>
-          <option value="fridge-main" ${(!item.storage || item.storage === 'fridge-main' || item.storage === 'fridge') ? 'selected' : ''}>❄️ Fridge</option>
-          <option value="freezer" ${(item.storage === 'freezer' || item.storage === 'frozen') ? 'selected' : ''}>🧊 Freezer</option>
-          <option value="counter" ${item.storage === 'counter' ? 'selected' : ''}>🧺 Counter</option>
-          <option value="cupboard" ${item.storage === 'cupboard' ? 'selected' : ''}>🚪 Cupboard</option>
-          <option value="pantry" ${(item.storage === 'pantry' || item.storage === 'shelf') ? 'selected' : ''}>🥫 Dry Pantry</option>
-          <option value="spices" ${item.storage === 'spices' ? 'selected' : ''}>🧂 Spices</option>
+          ${(typeof buildPantrySelectOptionsHtml === 'function' && typeof PANTRY_ZONES !== 'undefined')
+            ? buildPantrySelectOptionsHtml(PANTRY_ZONES, (typeof getPantryZoneMeta === 'function' ? getPantryZoneMeta(item.storage).id : (item.storage || 'fridge-main')), true)
+            : `<option value="fridge-main">❄️ Fridge</option>`}
         </select>
 
         <!-- Bought for someone else toggle -->

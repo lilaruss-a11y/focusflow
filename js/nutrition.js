@@ -1993,6 +1993,79 @@
       });
     }
 
+    function evaluateFoodDataHealth(item) {
+      if (!item || typeof item !== 'object') {
+        return { status: 'review', needsRescan: false, reasons: [], headline: 'Label nutrition looks complete' };
+      }
+
+      const nut = item.nutrition || item;
+      const verifiedNutrients = item.verifiedNutrients || nut.verifiedNutrients || {};
+      const verifiedCount = Object.keys(verifiedNutrients).length;
+      const isVerified = Boolean(
+        item.isVerified ||
+        nut.isVerified ||
+        verifiedCount > 0 ||
+        (item.sourceBadge && (item.sourceBadge.includes('✓') || item.sourceBadge.includes('AI Nutrition Label Verified')))
+      );
+
+      const kcal = parseFloat(nut.kcal != null ? nut.kcal : item.kcal) || 0;
+      const protein = parseFloat(nut.protein != null ? nut.protein : item.protein) || 0;
+      const carbs = parseFloat(nut.carbs != null ? nut.carbs : item.carbs) || 0;
+      const fat = parseFloat(nut.fat != null ? nut.fat : item.fat) || 0;
+
+      const serving = String(item.serving || nut.serving || '').trim();
+      const servingGrams = parseFloat(item.servingGrams || nut.servingGrams || 0) || 0;
+      const hasMicros = Boolean(nut.micros && Object.keys(nut.micros).length > 0);
+      const hasBarcode = Boolean(item.barcode && String(item.barcode).trim());
+      const schemaVer = Number(item.schemaVersion || 0);
+
+      const reasons = [];
+
+      // 1. Older saved barcode record
+      if (hasBarcode && (!schemaVer || schemaVer < 2) && (!isVerified || !servingGrams || !hasMicros || verifiedCount === 0)) {
+        reasons.push("Saved with an older version — missing serving size or full label details.");
+      }
+
+      // 2. Not verified from label
+      if (!isVerified) {
+        reasons.push("Values aren't verified from your nutrition label yet.");
+      }
+
+      // 3. Macro-vs-calorie mismatch (4/4/9 rule)
+      if (kcal >= 40 && (protein > 0 || carbs > 0 || fat > 0)) {
+        const expectedKcal = (protein * 4) + (carbs * 4) + (fat * 9);
+        const diff = Math.abs(kcal - expectedKcal);
+        if (diff > Math.max(45, kcal * 0.30)) {
+          reasons.push("Calories don't quite match the protein, carbs, and fat listed.");
+        }
+      }
+
+      // 4. All-zero macros on a likely non-zero-cal food
+      const catLower = String(item.category || '').toLowerCase();
+      const nameLower = String(item.name || '').toLowerCase();
+      const zeroCalAllowed =
+        catLower === 'beverages' ||
+        catLower === 'spices' ||
+        catLower === 'supplements' ||
+        /water|tea|coffee|salt|pepper|vinegar|spice|seasoning|seltzer|zero|diet/i.test(nameLower);
+      if (kcal === 0 && protein === 0 && carbs === 0 && fat === 0 && !zeroCalAllowed) {
+        reasons.push("Calories and macros are all 0 — nutrition facts may be missing.");
+      }
+
+      // 5. Default placeholder serving on barcode item
+      if (hasBarcode && (!serving || serving === '1 serving') && (!servingGrams || servingGrams === 100) && !isVerified) {
+        reasons.push("Using a generic 100g serving instead of the package serving size.");
+      }
+
+      const needsRescan = reasons.length > 0;
+      return {
+        status: needsRescan ? 'review' : 'good',
+        needsRescan,
+        reasons,
+        headline: needsRescan ? 'May need a quick label rescan' : 'Label nutrition looks complete'
+      };
+    }
+
     function openManualNutritionModal(params = {}) {
       activeManualNutritionContext = params;
       const modal = document.getElementById('manual-nutrition-modal');
@@ -2206,6 +2279,16 @@
       syncManualNutritionInteractiveBadges();
       switchManualNutMicroTab('vitamins');
       modal.classList.remove('hidden');
+      if (params && params.focusLabelScan) {
+        modal.scrollTop = 0;
+        const aiCard = document.getElementById('manual-ai-package-card');
+        if (aiCard) {
+          aiCard.classList.add('ring-2', 'ring-amber-400/80');
+          setTimeout(() => {
+            aiCard.classList.remove('ring-2', 'ring-amber-400/80');
+          }, 2600);
+        }
+      }
       if (window.lucide) lucide.createIcons();
     }
 
@@ -2676,6 +2759,7 @@
         water,
         verifiedNutrients,
         usdaSupplementSource,
+        schemaVersion: 2,
         sourceBadge: hasAnyVerified ? '✓ Verified Nutrition' : '~ USDA Estimated',
         nutrition: {
           kcal,
@@ -2763,8 +2847,13 @@
           pItem.usdaSupplementSource = usdaSupplementSource;
           pItem.nutrition = product.nutrition;
           pItem.isVerified = hasAnyVerified;
+          pItem.schemaVersion = 2;
           pItem.sourceBadge = hasAnyVerified ? '✓ Verified Nutrition Facts' : '~ USDA Supplemented';
+          const effectiveBarcode = barcode || pItem.barcode || '';
           if (barcode) pItem.barcode = barcode;
+          if (effectiveBarcode && typeof saveCustomBarcodeItem === 'function') {
+            saveCustomBarcodeItem(effectiveBarcode, { ...product, barcode: effectiveBarcode, isVerified: hasAnyVerified, schemaVersion: 2 });
+          }
 
           saveAppState();
           renderPantry();
@@ -2830,6 +2919,7 @@
       window.renderVerifiedShieldIcon = renderVerifiedShieldIcon;
       window.renderEstimatedTildeIcon = renderEstimatedTildeIcon;
       window.renderNutrientVerificationBadge = renderNutrientVerificationBadge;
+      window.evaluateFoodDataHealth = evaluateFoodDataHealth;
       window.estimateMicronutrientsForFood = estimateMicronutrientsForFood;
       window.openManualNutritionModal = openManualNutritionModal;
       window.closeManualNutritionModal = closeManualNutritionModal;

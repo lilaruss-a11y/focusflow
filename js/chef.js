@@ -335,18 +335,43 @@
       const checkedBoxes = document.querySelectorAll('#reverse-chef-pantry-chips input[type="checkbox"]:checked');
       const selectedIngredients = Array.from(checkedBoxes).map(cb => cb.value);
 
-      // Determine expiring ingredients (within 7 days)
+      // Format pantry item with simplified stock level + optional original package size for Sous Chef
+      const formatPantryItemForChef = (item) => {
+        if (!item) return '';
+        const name = item.genericName || item.name || 'Item';
+        const st = (typeof getPantryStockStatus === 'function') ? getPantryStockStatus(item) : (item.stockStatus || 'have');
+        const stLabel = st === 'have' ? 'Have' : (st === 'half' ? 'Half' : (st === 'low' ? 'Low' : 'Out'));
+        const hasPkg = item.amount != null && parseFloat(item.amount) > 0 && item.unit && item.unit !== 'items';
+        const pkgPart = hasPkg ? ` of ${item.amount} ${item.unit}` : '';
+        const notePart = item.useMeFirst
+          ? ` — Use Me First${item.useMeFirstNote ? ': ' + item.useMeFirstNote : ''}`
+          : '';
+        return `${name} (${stLabel}${pkgPart}${notePart})`;
+      };
+
+      const activePantry = (state.pantry || []).filter(item => {
+        const st = (typeof getPantryStockStatus === 'function') ? getPantryStockStatus(item) : (item.stockStatus || 'have');
+        return st !== 'out';
+      });
+
+      // Prioritize Use Me First items + any optional dates within 7 days
       const now = new Date();
-      const expiringItems = (state.pantry || []).filter(item => {
+      const expiringItems = activePantry.filter(item => {
+        if (item.useMeFirst) return true;
         if (!item.expirationDate) return false;
         const diffDays = Math.ceil((new Date(item.expirationDate) - now) / (1000 * 60 * 60 * 24));
         return diffDays >= 0 && diffDays <= 7;
-      }).map(i => i.name);
+      }).map(i => formatPantryItemForChef(i));
 
-      const allPantryNames = (state.pantry || []).map(i => i.name);
-      const ingredientsListStr = selectedIngredients.length > 0 
-        ? selectedIngredients.join(', ') 
-        : (allPantryNames.length > 0 ? allPantryNames.join(', ') : 'chicken breast, broccoli, rice, olive oil, eggs');
+      const selectedWithContext = selectedIngredients.map(selName => {
+        const match = activePantry.find(p => (p.name || '').toLowerCase() === selName.toLowerCase() || (p.genericName || '').toLowerCase() === selName.toLowerCase());
+        return match ? formatPantryItemForChef(match) : selName;
+      });
+
+      const allPantryWithContext = activePantry.map(formatPantryItemForChef);
+      const ingredientsListStr = selectedWithContext.length > 0
+        ? selectedWithContext.join(', ')
+        : (allPantryWithContext.length > 0 ? allPantryWithContext.join(', ') : 'chicken breast, broccoli, rice, olive oil, eggs');
 
       const key = getGeminiApiKey();
 
@@ -1647,9 +1672,121 @@ Return strictly the raw JSON array.`;
 
       setWrapupLeftoverUnit('servings');
       updateWrapupNutritionPreview();
+      renderWrapupPantryCheckList(recipe);
       modal.classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
       playChime('bell');
+    }
+
+    function suggestPostCookingStockStatus(pantryItem, ingredientText) {
+      const current = (typeof getPantryStockStatus === 'function') ? getPantryStockStatus(pantryItem) : (pantryItem.stockStatus || 'have');
+      const stepDown = { have: 'half', half: 'low', low: 'out', out: 'out' };
+      const raw = (ingredientText || '').toLowerCase();
+      const pkgAmt = parseFloat(pantryItem.amount) || 0;
+      const pkgUnit = (pantryItem.unit || '').toLowerCase();
+
+      // If both recipe ingredient and package have comparable weight/volume, estimate share used
+      const numMatch = raw.match(/(\d+(?:\.\d+)?)\s*(oz|g|lb|ml|fl\s*oz|cup|cups)\b/i);
+      if (numMatch && pkgAmt > 0) {
+        const usedVal = parseFloat(numMatch[1]) || 0;
+        const usedUnit = numMatch[2].toLowerCase().replace(/\s+/g, ' ');
+        const toGrams = (v, u) => {
+          if (u === 'g' || u === 'ml') return v;
+          if (u === 'oz') return v * 28.35;
+          if (u === 'fl oz') return v * 29.57;
+          if (u === 'lb') return v * 453.6;
+          if (u === 'cup' || u === 'cups') return v * 240;
+          return null;
+        };
+        const usedG = toGrams(usedVal, usedUnit);
+        const pkgG = toGrams(pkgAmt, pkgUnit);
+        if (usedG && pkgG && pkgG > 0) {
+          const ratio = usedG / pkgG;
+          if (ratio >= 0.75) return 'out';
+          if (ratio >= 0.3) return stepDown[current] || current;
+          return current;
+        }
+      }
+
+      // Skip stepping down tiny spice/oil/condiment staples automatically
+      const cat = (pantryItem.category || '').toLowerCase();
+      if (cat === 'spices' || cat === 'condiments' || /oil|salt|pepper|spice|seasoning|vinegar|sauce/i.test(pantryItem.name || '')) {
+        return current;
+      }
+
+      // For perishables already Half or Low, gently suggest one step down
+      if (current === 'half' || current === 'low') {
+        return stepDown[current];
+      }
+      return current;
+    }
+
+    function renderWrapupPantryCheckList(recipe) {
+      const card = document.getElementById('wrapup-pantry-check-card');
+      const listEl = document.getElementById('wrapup-pantry-check-list');
+      window._wrapupPantryStatusUpdates = {};
+      if (!card || !listEl) return;
+
+      const ings = Array.isArray(recipe && recipe.ingredients) ? recipe.ingredients : [];
+      const seenIds = new Set();
+      const matched = [];
+
+      ings.forEach(ing => {
+        const matchObj = (typeof getIngredientPantryMatch === 'function') ? getIngredientPantryMatch(ing) : null;
+        const pItem = matchObj ? matchObj.matchedItem : null;
+        if (!pItem || seenIds.has(pItem.id)) return;
+        const curStatus = (typeof getPantryStockStatus === 'function') ? getPantryStockStatus(pItem) : (pItem.stockStatus || 'have');
+        if (curStatus === 'out') return;
+        seenIds.add(pItem.id);
+        const suggested = suggestPostCookingStockStatus(pItem, ing);
+        window._wrapupPantryStatusUpdates[pItem.id] = suggested;
+        matched.push({ item: pItem, current: curStatus, suggested });
+      });
+
+      if (matched.length === 0) {
+        card.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      card.classList.remove('hidden');
+      listEl.innerHTML = matched.map(({ item, current, suggested }) => {
+        const displayName = item.genericName || item.name || 'Item';
+        const changedHint = suggested !== current
+          ? `<span class="text-[9.5px] text-pastel-sky font-normal ml-1">(suggested)</span>`
+          : '';
+        return `
+          <div class="p-2 rounded-xl bg-dark-elevated border border-dark-border flex items-center justify-between gap-2">
+            <span class="text-slate-200 font-semibold truncate text-[11px] min-w-0 flex-1">${displayName}${changedHint}</span>
+            <div class="flex items-center gap-1 shrink-0" id="wrapup-pantry-row-${item.id}">
+              ${['have', 'half', 'low', 'out'].map(st => {
+                const isSel = st === suggested;
+                const label = st.charAt(0).toUpperCase() + st.slice(1);
+                return `<button type="button" onclick="setWrapupPantryItemStatus('${item.id}', '${st}')" id="btn-wrapup-pstatus-${item.id}-${st}" class="${getWrapupStatusBtnClass(st, isSel)}">${label}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getWrapupStatusBtnClass(status, isSelected) {
+      if (!isSelected) {
+        return 'px-2 py-0.5 rounded-lg border border-dark-border bg-dark-base text-slate-400 hover:text-white text-[10px] font-semibold transition';
+      }
+      if (status === 'have') return 'px-2 py-0.5 rounded-lg border border-pastel-mint bg-pastel-mint/20 text-pastel-mint text-[10px] font-bold transition';
+      if (status === 'half') return 'px-2 py-0.5 rounded-lg border border-pastel-sky bg-pastel-sky/20 text-pastel-sky text-[10px] font-bold transition';
+      if (status === 'low') return 'px-2 py-0.5 rounded-lg border border-pastel-butter bg-pastel-butter/20 text-pastel-butter text-[10px] font-bold transition';
+      return 'px-2 py-0.5 rounded-lg border border-pastel-coral bg-pastel-coral/20 text-pastel-coral text-[10px] font-bold transition';
+    }
+
+    function setWrapupPantryItemStatus(pantryId, status) {
+      if (!window._wrapupPantryStatusUpdates) window._wrapupPantryStatusUpdates = {};
+      window._wrapupPantryStatusUpdates[pantryId] = status;
+      ['have', 'half', 'low', 'out'].forEach(st => {
+        const btn = document.getElementById(`btn-wrapup-pstatus-${pantryId}-${st}`);
+        if (btn) btn.className = getWrapupStatusBtnClass(st, st === status);
+      });
     }
 
     function setWrapupLeftoverUnit(unitVal) {
@@ -1800,22 +1937,38 @@ Return strictly the raw JSON array.`;
         const chosenUnit = leftoverUnitSelect ? leftoverUnitSelect.value : 'servings';
         const chosenName = (leftoverNameInput && leftoverNameInput.value.trim()) ? leftoverNameInput.value.trim() : `Leftover: ${r.title}`;
 
-        // Set realistic 4-day freshness window for fridge or 90 days for freezer
-        const expDate = new Date();
-        expDate.setDate(expDate.getDate() + (dest === 'frozen' ? 90 : 4));
-
         state.pantry.push({
           id: `p-${Date.now()}-leftover`,
           name: chosenName,
           category: 'leftovers',
           storage: dest,
+          stockStatus: 'have',
+          useMeFirst: dest !== 'frozen',
+          useMeFirstNote: dest === 'frozen' ? 'frozen leftovers' : 'leftovers',
           amount: chosenAmount,
           unit: chosenUnit,
           dateAdded: new Date().toISOString().split('T')[0],
-          expirationDate: expDate.toISOString().split('T')[0]
+          expirationDate: ''
         });
-        renderPantry();
       }
+
+      // 4. Apply any optional 1-tap stock updates for used pantry ingredients
+      if (window._wrapupPantryStatusUpdates && Array.isArray(state.pantry)) {
+        Object.keys(window._wrapupPantryStatusUpdates).forEach(pid => {
+          const pItem = state.pantry.find(p => p.id === pid);
+          if (!pItem) return;
+          const nextStatus = window._wrapupPantryStatusUpdates[pid];
+          if (['have', 'half', 'low', 'out'].includes(nextStatus)) {
+            pItem.stockStatus = nextStatus;
+            if (nextStatus === 'out') {
+              pItem.useMeFirst = false;
+            }
+          }
+        });
+        window._wrapupPantryStatusUpdates = {};
+      }
+
+      if (typeof renderPantry === 'function') renderPantry();
 
       saveAppState();
       closeCookingWrapupModal();

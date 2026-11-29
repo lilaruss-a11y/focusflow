@@ -3371,7 +3371,7 @@
       }
     }
 
-    function openManualNutritionModalForActivePantryItem() {
+    function openManualNutritionModalForActivePantryItem(options = {}) {
       if (!state.activePantryDetailItem) return;
       const item = state.activePantryDetailItem;
       if (typeof openManualNutritionModal === 'function') {
@@ -3379,20 +3379,24 @@
           barcode: item.barcode || '',
           name: item.name || '',
           brand: item.brand || '',
+          genericName: item.genericName || '',
           amount: item.amount != null ? item.amount : 1,
-          stockStatus: getPantryStockStatus(item),
+          stockStatus: (typeof getPantryStockStatus === 'function') ? getPantryStockStatus(item) : (item.stockStatus || 'have'),
           unit: item.unit || 'items',
           serving: item.serving || item.nutrition?.serving || '1 serving',
           servingGrams: item.servingGrams || item.nutrition?.servingGrams || 100,
           servingsPerContainer: item.servingsPerContainer || item.nutrition?.servingsPerContainer || 1,
           category: item.category || 'produce',
-          storage: item.storage || 'fridge',
+          format: item.format || 'fresh',
+          storage: item.storage || 'fridge-main',
+          schemaVersion: item.schemaVersion || 0,
           verifiedNutrients: item.verifiedNutrients || item.nutrition?.verifiedNutrients || {},
           usdaSupplementSource: item.usdaSupplementSource || item.nutrition?.usdaSupplementSource || '',
           isVerified: item.isVerified,
           nutrition: item.nutrition,
           isPantryEdit: true,
-          pantryItemId: item.id
+          pantryItemId: item.id,
+          focusLabelScan: Boolean(options && options.focusLabelScan)
         });
       }
     }
@@ -3692,11 +3696,57 @@
 
       // Render scaled nutrients (default 1.0x) and update collapsed summary line
       renderPantryItemDetailNutrients(item, 1.0);
+      const health = (typeof evaluateFoodDataHealth === 'function') ? evaluateFoodDataHealth(item) : null;
       const collapsedSummary = document.getElementById('pantry-detail-nutrition-collapsed-summary');
       if (collapsedSummary) {
         const k = Math.round(item.nutrition?.kcal || 0);
         const srv = item.serving || item.nutrition?.serving || '1 serving';
-        collapsedSummary.textContent = k > 0 ? `${k} kcal / ${srv} — tap to view or log` : 'Tap to view macros, servings & log food';
+        const baseText = k > 0 ? `${k} kcal / ${srv} — tap to view or log` : 'Tap to view macros, servings & log food';
+        collapsedSummary.textContent = (health && health.needsRescan) ? `${baseText} • Rescan label?` : baseText;
+      }
+
+      const healthBox = document.getElementById('pantry-detail-data-health-box');
+      if (healthBox) {
+        if (health && health.needsRescan) {
+          const reasonItems = (health.reasons || []).slice(0, 2).map(r => `<li class="leading-snug">${r}</li>`).join('');
+          healthBox.innerHTML = `
+            <div class="p-2.5 rounded-xl bg-amber-950/25 border border-amber-400/35 space-y-2 text-[11px]">
+              <div class="flex items-start gap-2">
+                <i data-lucide="alert-circle" class="w-4 h-4 text-amber-300 shrink-0 mt-0.5"></i>
+                <div class="min-w-0 flex-1">
+                  <span class="font-bold text-amber-200 block leading-tight">${health.headline}</span>
+                  ${reasonItems ? `<ul class="text-slate-300 text-[10.5px] mt-1 space-y-0.5 list-disc pl-3.5">${reasonItems}</ul>` : ''}
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" onclick="openManualNutritionModalForActivePantryItem({ focusLabelScan: true })" class="flex-1 min-w-[150px] px-3 py-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-200 font-bold text-[11px] flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="camera" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span>Rescan Nutrition Label</span>
+                </button>
+                <button type="button" onclick="openManualNutritionModalForActivePantryItem()" class="px-3 py-1.5 rounded-lg bg-dark-elevated hover:bg-slate-700 border border-dark-border text-slate-200 font-semibold text-[11px] transition shrink-0">
+                  Edit
+                </button>
+              </div>
+            </div>
+          `;
+          healthBox.classList.remove('hidden');
+        } else if (health) {
+          healthBox.innerHTML = `
+            <div class="px-2.5 py-1.5 rounded-xl bg-emerald-950/20 border border-emerald-400/25 flex items-center justify-between gap-2 text-[10.5px]">
+              <span class="text-emerald-300 font-medium flex items-center gap-1.5 min-w-0 truncate">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0"></i>
+                <span class="truncate">${health.headline}</span>
+              </span>
+              <button type="button" onclick="openManualNutritionModalForActivePantryItem({ focusLabelScan: true })" class="text-slate-300 hover:text-white underline underline-offset-2 font-semibold shrink-0">
+                Rescan
+              </button>
+            </div>
+          `;
+          healthBox.classList.remove('hidden');
+        } else {
+          healthBox.innerHTML = '';
+          healthBox.classList.add('hidden');
+        }
       }
 
       const microEl = document.getElementById('pantry-detail-micros');

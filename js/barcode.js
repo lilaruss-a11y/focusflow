@@ -357,6 +357,8 @@
     // ==============================================
     // PERSONAL CUSTOM BARCODE & FOOD DATABASE
     // ==============================================
+    const BARCODE_DB_SCHEMA_VERSION = 2;
+
     function getCustomBarcodeDb() {
       try {
         return JSON.parse(localStorage.getItem('focusflow_custom_barcode_db') || '{}');
@@ -369,21 +371,96 @@
       if (!barcode || !product) return;
       try {
         const db = getCustomBarcodeDb();
+        const prev = db[barcode] || {};
+        const incomingNut = product.nutrition || {};
+        const prevNut = prev.nutrition || {};
+        const resolvedServing = product.serving || incomingNut.serving || prev.serving || prevNut.serving || '1 serving';
+        const resolvedServingGrams = product.servingGrams || incomingNut.servingGrams || prev.servingGrams || prevNut.servingGrams || 100;
+        const resolvedServingsPerContainer = product.servingsPerContainer || incomingNut.servingsPerContainer || prev.servingsPerContainer || prevNut.servingsPerContainer || 1;
+        const resolvedVerifiedNutrients = product.verifiedNutrients || incomingNut.verifiedNutrients || prev.verifiedNutrients || prevNut.verifiedNutrients || {};
+        const resolvedUsdaSource = (product.usdaSupplementSource !== undefined ? product.usdaSupplementSource : (incomingNut.usdaSupplementSource !== undefined ? incomingNut.usdaSupplementSource : (prev.usdaSupplementSource || prevNut.usdaSupplementSource || '')));
+        const resolvedIsVerified = Boolean(
+          product.isVerified ||
+          incomingNut.isVerified ||
+          Object.keys(resolvedVerifiedNutrients).length > 0 ||
+          (product.sourceBadge && product.sourceBadge.includes('✓')) ||
+          (product.sourceBadge && product.sourceBadge.includes('AI Nutrition Label Verified'))
+        );
+
+        const resolvedMicros = (incomingNut.micros && Object.keys(incomingNut.micros).length > 0)
+          ? incomingNut.micros
+          : ((product.micros && Object.keys(product.micros).length > 0) ? product.micros : (prevNut.micros || {}));
+
+        const kcalVal = incomingNut.kcal != null ? incomingNut.kcal : (product.kcal != null ? product.kcal : (prev.kcal || 0));
+        const proteinVal = incomingNut.protein != null ? incomingNut.protein : (product.protein != null ? product.protein : (prev.protein || 0));
+        const carbsVal = incomingNut.carbs != null ? incomingNut.carbs : (product.carbs != null ? product.carbs : (prev.carbs || 0));
+        const fatVal = incomingNut.fat != null ? incomingNut.fat : (product.fat != null ? product.fat : (prev.fat || 0));
+        const fiberVal = incomingNut.fiber != null ? incomingNut.fiber : (product.fiber != null ? product.fiber : (prev.fiber || 0));
+        const sugarVal = incomingNut.sugar != null ? incomingNut.sugar : (product.sugar != null ? product.sugar : (prev.sugar != null ? prev.sugar : 0));
+        const addedSugarVal = incomingNut.addedSugar != null ? incomingNut.addedSugar : (product.addedSugar != null ? product.addedSugar : (prev.addedSugar != null ? prev.addedSugar : 0));
+        const satFatVal = incomingNut.satFat != null ? incomingNut.satFat : (product.satFat != null ? product.satFat : (prev.satFat != null ? prev.satFat : 0));
+        const transFatVal = incomingNut.transFat != null ? incomingNut.transFat : (product.transFat != null ? product.transFat : (prev.transFat != null ? prev.transFat : 0));
+        const sodiumVal = incomingNut.sodium != null ? incomingNut.sodium : (product.sodium != null ? product.sodium : (prev.sodium || 0));
+        const cholesterolVal = incomingNut.cholesterol != null ? incomingNut.cholesterol : (product.cholesterol != null ? product.cholesterol : (prev.cholesterol != null ? prev.cholesterol : 0));
+        const waterVal = incomingNut.water != null ? incomingNut.water : (product.water != null ? product.water : (prev.water != null ? prev.water : 0));
+
+        const resolvedCat = product.category || prev.category || inferFoodCategory(product.name || prev.name, '');
+        const resolvedStorage = product.storage || prev.storage || inferStorageZone(resolvedCat, product.name || prev.name);
+        const resolvedFormat = product.format || prev.format || inferFoodFormat(product.name || prev.name, resolvedStorage, resolvedCat);
+
+        const completeNutrition = {
+          kcal: kcalVal,
+          protein: proteinVal,
+          carbs: carbsVal,
+          fat: fatVal,
+          fiber: fiberVal,
+          sugar: sugarVal,
+          addedSugar: addedSugarVal,
+          satFat: satFatVal,
+          transFat: transFatVal,
+          sodium: sodiumVal,
+          cholesterol: cholesterolVal,
+          water: waterVal,
+          serving: resolvedServing,
+          servingGrams: resolvedServingGrams,
+          servingsPerContainer: resolvedServingsPerContainer,
+          isVerified: resolvedIsVerified,
+          verifiedNutrients: resolvedVerifiedNutrients,
+          usdaSupplementSource: resolvedUsdaSource,
+          micros: resolvedMicros
+        };
+
         db[barcode] = {
-          name: product.name,
-          brand: product.brand || 'Verified Food',
-          amount: product.amount || 1,
-          unit: product.unit || 'items',
-          category: product.category || inferFoodCategory(product.name, ''),
-          storage: product.storage || inferStorageZone(product.category, product.name),
-          kcal: product.kcal || 0,
-          protein: product.protein || 0,
-          carbs: product.carbs || 0,
-          fat: product.fat || 0,
-          fiber: product.fiber || 0,
-          sodium: product.sodium || 0,
-          sourceBadge: product.sourceBadge || '💾 Your Custom Food Database',
+          name: product.name || prev.name || 'Scanned Food',
+          brand: product.brand || prev.brand || 'Verified Food',
+          genericName: product.genericName || prev.genericName || (typeof extractGenericFoodName === 'function' ? extractGenericFoodName(product.name || prev.name, product.brand || prev.brand) : (product.name || prev.name || '')),
+          amount: product.amount != null ? product.amount : (prev.amount || 1),
+          unit: product.unit || prev.unit || 'items',
+          serving: resolvedServing,
+          servingGrams: resolvedServingGrams,
+          servingsPerContainer: resolvedServingsPerContainer,
+          category: resolvedCat,
+          format: resolvedFormat,
+          storage: resolvedStorage,
+          kcal: kcalVal,
+          protein: proteinVal,
+          carbs: carbsVal,
+          fat: fatVal,
+          fiber: fiberVal,
+          sugar: sugarVal,
+          addedSugar: addedSugarVal,
+          satFat: satFatVal,
+          transFat: transFatVal,
+          sodium: sodiumVal,
+          cholesterol: cholesterolVal,
+          water: waterVal,
+          isVerified: resolvedIsVerified,
+          verifiedNutrients: resolvedVerifiedNutrients,
+          usdaSupplementSource: resolvedUsdaSource,
+          sourceBadge: product.sourceBadge || prev.sourceBadge || (resolvedIsVerified ? '✓ Verified Nutrition' : '💾 Your Custom Food Database'),
+          nutrition: completeNutrition,
           barcode: barcode,
+          schemaVersion: BARCODE_DB_SCHEMA_VERSION,
           savedAt: new Date().toISOString()
         };
         localStorage.setItem('focusflow_custom_barcode_db', JSON.stringify(db));
@@ -884,6 +961,7 @@ Return ONLY a valid JSON object (no markdown, no backticks, no markdown code blo
             water: completeNutrition.water != null ? completeNutrition.water : 0,
             sourceBadge: '✨ AI Nutrition Label Verified',
             barcode: barcode || '',
+            schemaVersion: BARCODE_DB_SCHEMA_VERSION,
             isVerified: true,
             verifiedNutrients: verifiedNutrientsMap,
             nutrition: {
@@ -904,19 +982,50 @@ Return ONLY a valid JSON object (no markdown, no backticks, no markdown code blo
           resetBtnState();
 
           if (context === 'manual') {
+            const prevCtx = (typeof activeManualNutritionContext !== 'undefined' && activeManualNutritionContext) ? activeManualNutritionContext : {};
+            const readVal = (id) => {
+              const el = document.getElementById(id);
+              return el ? (el.value || '').trim() : '';
+            };
+            const isEditingExisting = Boolean(prevCtx.isPantryEdit || prevCtx.isFoodLogEdit || prevCtx.isRecipeEdit);
+            const preservedName = isEditingExisting ? (readVal('manual-nut-name') || prevCtx.name) : '';
+            const preservedBrand = isEditingExisting ? (readVal('manual-nut-brand') || prevCtx.brand) : '';
+            const preservedGeneric = isEditingExisting ? (readVal('manual-nut-generic-name') || prevCtx.genericName) : '';
+            const preservedAmount = isEditingExisting ? (parseFloat(readVal('manual-nut-amount')) || prevCtx.amount) : null;
+            const preservedUnit = isEditingExisting ? (readVal('manual-nut-unit') || prevCtx.unit) : '';
+            const preservedCat = isEditingExisting ? (readVal('manual-nut-cat') || prevCtx.category) : '';
+            const preservedFormat = isEditingExisting ? (readVal('manual-nut-format') || prevCtx.format) : '';
+            const preservedStorage = isEditingExisting ? (readVal('manual-nut-storage') || prevCtx.storage) : '';
+            const preservedStock = isEditingExisting ? (readVal('manual-nut-stock-status') || prevCtx.stockStatus) : '';
+
             openManualNutritionModal({
               ...product,
+              name: preservedName || product.name,
+              brand: preservedBrand || product.brand,
+              genericName: preservedGeneric || product.genericName,
+              amount: preservedAmount != null ? preservedAmount : product.amount,
+              unit: preservedUnit || product.unit,
+              category: preservedCat || product.category,
+              format: preservedFormat || product.format,
+              storage: preservedStorage || product.storage,
+              stockStatus: preservedStock || product.stockStatus,
               serving: servingPortion,
               servingGrams: servingMassGrams || 100,
               servingsPerContainer: servingsContainer,
               isVerified: true,
               verifiedNutrients: verifiedNutrientsMap,
-              barcode: barcode || (document.getElementById('manual-nut-barcode') || {}).value || '',
-              isReceiptPairing: activeManualNutritionContext ? activeManualNutritionContext.isReceiptPairing : false,
-              receiptIndex: activeManualNutritionContext ? activeManualNutritionContext.receiptIndex : null,
-              receiptRawCode: activeManualNutritionContext ? activeManualNutritionContext.receiptRawCode : null
+              barcode: barcode || readVal('manual-nut-barcode') || prevCtx.barcode || '',
+              isPantryEdit: Boolean(prevCtx.isPantryEdit),
+              pantryItemId: prevCtx.pantryItemId || null,
+              isFoodLogEdit: Boolean(prevCtx.isFoodLogEdit),
+              foodLogId: prevCtx.foodLogId || null,
+              isRecipeEdit: Boolean(prevCtx.isRecipeEdit),
+              recipeId: prevCtx.recipeId || null,
+              isReceiptPairing: Boolean(prevCtx.isReceiptPairing),
+              receiptIndex: prevCtx.receiptIndex != null ? prevCtx.receiptIndex : null,
+              receiptRawCode: prevCtx.receiptRawCode || null
             });
-            alertBox(`Successfully extracted all nutrition data & package size for "${product.name}"!`, "AI Nutrition Extracted ✓");
+            alertBox(`Successfully extracted label nutrition facts for "${preservedName || product.name}"! Review and tap Save.`, "AI Nutrition Extracted ✓");
           } else {
             renderBarcodeProductResult(product);
           }
@@ -959,16 +1068,23 @@ Return ONLY a valid JSON object (no markdown, no backticks, no markdown code blo
       const files = event && event.target && event.target.files;
       if (!files || files.length === 0) return;
 
-      const file = files[0];
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        const dataUrl = e.target.result;
-        const mimeType = file.type || 'image/jpeg';
-        const base64Data = dataUrl.split(',')[1];
-        window.stagedPackagePhotos.barcode.nutrition = { base64Data, mimeType, fileName: file.name };
+      const compressed = await compressImageForVision(files[0]);
+      if (compressed && compressed.base64Data) {
+        window.stagedPackagePhotos.barcode = {
+          front: null,
+          nutrition: { base64Data: compressed.base64Data, mimeType: compressed.mimeType || 'image/jpeg', fileName: files[0].name },
+          nutrition2: null
+        };
+        if (files[1]) {
+          const compressed2 = await compressImageForVision(files[1]);
+          if (compressed2 && compressed2.base64Data) {
+            window.stagedPackagePhotos.barcode.nutrition2 = { base64Data: compressed2.base64Data, mimeType: compressed2.mimeType || 'image/jpeg', fileName: files[1].name };
+          }
+        }
         await runDualPackageAiScan(barcode, 'barcode');
-      };
-      reader.readAsDataURL(file);
+      } else {
+        alertBox("Could not read that photo. Please try taking a clearer picture of the Nutrition Facts panel.", "Photo Error");
+      }
       if (event && event.target) event.target.value = '';
     }
 
@@ -1017,6 +1133,47 @@ Return ONLY a valid JSON object (no markdown, no backticks, no markdown code blo
 
       const servingDesc = product.serving || product.nutrition?.serving || '1 serving';
       const servingGrams = product.servingGrams || product.nutrition?.servingGrams || 100;
+      const safeCode = String(fullProduct.barcode || '').replace(/[^a-zA-Z0-9_-]/g, '');
+      const health = (typeof evaluateFoodDataHealth === 'function') ? evaluateFoodDataHealth(fullProduct) : null;
+
+      let healthBannerHtml = '';
+      if (health && health.needsRescan) {
+        const reasonItems = (health.reasons || []).slice(0, 2).map(r => `<li class="leading-snug">${r}</li>`).join('');
+        healthBannerHtml = `
+          <div class="p-2.5 rounded-xl bg-amber-950/30 border border-amber-400/40 space-y-2 text-[11px]">
+            <div class="flex items-start gap-2">
+              <i data-lucide="alert-circle" class="w-4 h-4 text-amber-300 shrink-0 mt-0.5"></i>
+              <div class="min-w-0 flex-1">
+                <span class="font-bold text-amber-200 block leading-tight">${health.headline}</span>
+                ${reasonItems ? `<ul class="text-slate-300 text-[10.5px] mt-1 space-y-0.5 list-disc pl-3.5">${reasonItems}</ul>` : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <label class="flex-1 min-w-[140px] cursor-pointer px-3 py-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-200 font-bold text-[11px] flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="camera" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Rescan Nutrition Label</span>
+                <input type="file" accept="image/*" capture="environment" multiple class="hidden" onchange="handleNutritionLabelVisionUpload(event, '${safeCode}')">
+              </label>
+              <button type="button" onclick="inspectScannedProductFullDetails()" class="px-3 py-1.5 rounded-lg bg-dark-base hover:bg-slate-800 border border-dark-border text-slate-200 font-semibold text-[11px] transition shrink-0">
+                Edit Manually
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (health) {
+        healthBannerHtml = `
+          <div class="px-2.5 py-1.5 rounded-xl bg-emerald-950/20 border border-emerald-400/25 flex items-center justify-between gap-2 text-[10.5px]">
+            <span class="text-emerald-300 font-medium flex items-center gap-1.5 min-w-0 truncate">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0"></i>
+              <span class="truncate">${health.headline}</span>
+            </span>
+            <label class="cursor-pointer text-slate-300 hover:text-white underline underline-offset-2 font-semibold shrink-0 flex items-center gap-1">
+              <span>Rescan label</span>
+              <input type="file" accept="image/*" capture="environment" multiple class="hidden" onchange="handleNutritionLabelVisionUpload(event, '${safeCode}')">
+            </label>
+          </div>
+        `;
+      }
 
       resBox.innerHTML = `
         <div class="space-y-3 text-xs bg-dark-elevated p-3.5 rounded-2xl border border-pastel-lavender/40 shadow-xl">
@@ -1041,6 +1198,8 @@ Return ONLY a valid JSON object (no markdown, no backticks, no markdown code blo
             <div><span class="text-slate-400 block text-[9px]">FAT</span><span class="text-pastel-butter font-bold">${product.fat}g</span></div>
             <div><span class="text-slate-400 block text-[9px]">FIBER</span><span class="text-pastel-mint font-bold">${product.fiber || 0}g</span></div>
           </div>
+
+          ${healthBannerHtml}
 
           <!-- Detailed Micronutrients & Inspection Action -->
           <div class="flex items-center justify-between p-2.5 rounded-xl bg-pastel-lavender/10 border border-pastel-lavender/30 text-[11px]">
@@ -1160,7 +1319,10 @@ Return ONLY a valid JSON object (no markdown, no backticks, no markdown code blo
       // Tier 1: Check Local Custom Barcode DB
       const customDb = getCustomBarcodeDb();
       if (customDb[code]) {
-        const prod = { ...customDb[code], sourceBadge: '💾 Your Custom Food Database' };
+        const prod = {
+          ...customDb[code],
+          sourceBadge: customDb[code].sourceBadge || '💾 Your Custom Food Database'
+        };
         renderBarcodeProductResult(prod);
         return;
       }
@@ -1252,12 +1414,25 @@ Return ONLY a valid JSON object (no markdown, no backticks, no markdown code blo
         typeof estimateMicronutrientsForFood === 'function' ? estimateMicronutrientsForFood(cat, kcal, protein, carbs, fat, product.name) : {}
       );
 
+      const serving = product.serving || product.nutrition?.serving || '1 serving';
+      const servingGrams = product.servingGrams || product.nutrition?.servingGrams || 100;
+      const servingsPerContainer = product.servingsPerContainer || product.nutrition?.servingsPerContainer || 1;
+      const verifiedNutrients = product.verifiedNutrients || product.nutrition?.verifiedNutrients || {};
+      const isVerified = Boolean(product.isVerified || product.nutrition?.isVerified || Object.keys(verifiedNutrients).length > 0 || (product.sourceBadge && product.sourceBadge.includes('✓')) || (product.sourceBadge && product.sourceBadge.includes('AI Nutrition Label Verified')));
+      const usdaSupplementSource = product.usdaSupplementSource || product.nutrition?.usdaSupplementSource || '';
+
       const completeNutrition = {
         kcal, protein, carbs, fat, fiber, sugar, satFat, sodium,
         transFat: product.nutrition?.transFat || 0,
         addedSugar: product.nutrition?.addedSugar || 0,
         cholesterol: product.nutrition?.cholesterol || 0,
         water: product.nutrition?.water || 0,
+        serving,
+        servingGrams,
+        servingsPerContainer,
+        isVerified,
+        verifiedNutrients,
+        usdaSupplementSource,
         micros
       };
 
@@ -1350,7 +1525,14 @@ Return ONLY a valid JSON object (no markdown, no backticks, no markdown code blo
           sugar: sugar,
           satFat: satFat,
           sodium: sodium,
-          sourceBadge: product.sourceBadge || '✓ Verified Nutrition',
+          serving: serving,
+          servingGrams: servingGrams,
+          servingsPerContainer: servingsPerContainer,
+          isVerified: isVerified,
+          verifiedNutrients: verifiedNutrients,
+          usdaSupplementSource: usdaSupplementSource,
+          schemaVersion: product.schemaVersion || BARCODE_DB_SCHEMA_VERSION,
+          sourceBadge: product.sourceBadge || (isVerified ? '✓ Verified Nutrition' : '~ Scanned Item'),
           barcode: product.barcode || '',
           dateAdded: new Date().toISOString().split('T')[0],
           expirationDate: (() => {

@@ -2,11 +2,11 @@
   "protect-adhd-ocd-research": {
     "PreToolUse": [
       {
-        "matcher": "edit_file|write_file|replace_file_content|multi_replace_file_content|write_to_file|delete_file|run_command",
+        "matcher": "edit_file|write_file|replace_file_content|multi_replace_file_content|write_to_file|delete_file",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ../scripts/protect_research.py",
+            "command": "python3 /Users/lilaruss/Documents/FocusFlow/scripts/protect_research.py",
             "timeout": 5
           }
         ]

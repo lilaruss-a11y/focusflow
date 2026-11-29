@@ -19,7 +19,7 @@ Before touching any code:
    - Technical terms (like *staging*, *commit*, *push*, *poll deploy*, *sandbox bypass*, or script names) and generic automated phrases (like *"Allow running this workflow script?"*) are **STRICTLY FORBIDDEN**.
    - **Strictly Prohibit `run_workflow` & Multi-Agent Swarms for Code Tasks:** Agents MUST use direct, silent sandboxed tools (`read_file`, `edit_file`, and standard `run_command`). Do NOT invoke `run_workflow` or swarm orchestration, which trigger repetitive approval pop-ups.
    - If calling any tool (such as `run_command`), agents must provide a clear, descriptive, plain-English summary (e.g. `toolSummary`) stating exactly what action is being performed so the user knows what they are approving without reading technical code.
-   - Restrict all file inspections strictly inside the `FocusFlow/` directory so security alerts for external reads never trigger.
+   - Restrict all file inspections strictly inside the `FocusFlow/` directory (plus **read-only** lookups in `../ADHD and OCD Research/` per `.agents/rules/adhd-ocd-guardrails.md`) so security alerts for external reads never trigger. Never edit, create, or delete anything in `ADHD and OCD Research/`.
 4. **Ask for Approval:** End with: *"Would you like me to proceed with this solution?"*
 5. **WAIT:** Do not touch any code until the user explicitly says YES or approves.
 
@@ -151,11 +151,15 @@ Every file in this project has an exclusive domain. You are **STRICTLY FORBIDDEN
 * **`assets/icons/`** (PWA Icons & Favicon):
   * Canonical location for `apple-touch-icon.png`, `apple-touch-icon-precomposed.png`, `favicon.ico`, `favicon-64.png`, and the PWA icons `icon-192.png` & `icon-512.png`. Loose duplicates in root are forbidden.
 
-### Scripts & Docs
+### Scripts, Agent Guardrails & Docs
+* **`.agents/rules/adhd-ocd-guardrails.md`** (ADHD & OCD Clinical Guardrails):
+  * Automatically loaded by every FocusFlow agent. Summarizes the 5-Question Rabbit-Hole Prevention Filter, anti-obsession/anti-clutter standards, and read-only pointers to `../ADHD and OCD Research/`.
+* **`.agents/hooks.json` & `scripts/protect_research.py`** (Read-Only Research Safety Gate):
+  * PreToolUse hook that hard-blocks any FocusFlow agent from editing, creating, moving, or deleting files in `../ADHD and OCD Research/` while keeping read-only inspection allowed.
 * **`scripts/poll_deploy.sh`** (Deployment Poller):
   * Polls the GitHub Actions API every 10s until the latest Pages deployment reports `completed` + `success` (used for the Rule 3 deployment gate).
 * **`README.md`** (Project Overview):
-  * Human-facing project description. Agent rules live ONLY in `AGENTS.md`. `GEMINI.md` is a one-line pointer to this file — never copy rules into it.
+  * Human-facing project description. Agent rules live ONLY in `AGENTS.md` and `.agents/rules/`. `GEMINI.md` is a one-line pointer to this file — never copy rules into it.
 
 ### Testing & Verification (`tests/` & `verify.py`)
 * **`verify.py`** (Universal Boundary Enforcer & Test Suite):
@@ -187,6 +191,7 @@ Every file in this project has an exclusive domain. You are **STRICTLY FORBIDDEN
 * Cloud sync, sign-in, update toast → `js/sync.js`
 * Tab switching, saving/loading app state, startup → `js/app.js`
 * Offline caching / version bump → `sw.js`
+* ADHD & OCD design guardrails & read-only research lock → `.agents/rules/adhd-ocd-guardrails.md`, `.agents/hooks.json`, `scripts/protect_research.py`
 
 ---
 
@@ -210,7 +215,7 @@ Before changing ANY code:
    - Technical terms (like *staging*, *commit*, *push*, *poll deploy*, *sandbox bypass*, or script names) and generic automated phrases (like *"Allow running this workflow script?"*) are **STRICTLY FORBIDDEN**.
    - **Strictly Prohibit `run_workflow` & Multi-Agent Swarms for Code Tasks:** Agents MUST use direct, silent sandboxed tools (`read_file`, `edit_file`, and standard `run_command`). Do NOT invoke `run_workflow` or swarm orchestration, which trigger repetitive approval pop-ups.
    - If calling any tool (such as `run_command`), agents must provide a clear, descriptive, plain-English summary (e.g. `toolSummary`) stating exactly what action is being performed so the user knows what they are approving without reading technical code.
-   - All diagnostic reads must stay strictly inside `FocusFlow/` so security alerts never pop up for reading files.
+   - All diagnostic reads must stay strictly inside `FocusFlow/` (plus **read-only** lookups in `../ADHD and OCD Research/` per `.agents/rules/adhd-ocd-guardrails.md`) so security alerts never pop up for reading files. Never edit, create, or delete anything in `ADHD and OCD Research/`.
 4. **ASK FOR APPROVAL:** End your response by asking the user:
    > *"Would you like me to proceed with this solution?"*
    **WAIT** for the user's explicit approval before touching any files.

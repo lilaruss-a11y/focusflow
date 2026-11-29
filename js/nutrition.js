@@ -2133,17 +2133,15 @@
       }
       
       setVal('manual-nut-amount', params.amount != null ? params.amount : 1);
-      
-      const amtRemainingEl = document.getElementById('manual-nut-amount-remaining');
-      if (amtRemainingEl) {
-        amtRemainingEl.value = params.amountRemaining != null ? params.amountRemaining : (params.amount != null ? params.amount : 1);
-        amtRemainingEl.dataset.linked = params.amountRemaining != null ? '0' : '1';
+
+      const stockStatusEl = document.getElementById('manual-nut-stock-status');
+      if (stockStatusEl) {
+        const st = ['have', 'half', 'low', 'out'].includes(params.stockStatus) ? params.stockStatus : 'have';
+        stockStatusEl.value = st;
       }
 
       const unitVal = normalizeUnit(params.unit);
       setVal('manual-nut-unit', unitVal);
-      const unitDisp = document.getElementById('manual-nut-unit-display');
-      if (unitDisp) unitDisp.textContent = unitVal;
       const unitDispPkg = document.getElementById('manual-nut-unit-display-pkg');
       if (unitDispPkg) unitDispPkg.textContent = unitVal;
       setVal('manual-nut-cat', params.category || 'vegetables');
@@ -2573,7 +2571,8 @@
       const barcode = (document.getElementById('manual-nut-barcode') || {}).value?.trim() || '';
       const brand = (document.getElementById('manual-nut-brand') || {}).value?.trim() || '';
       const amount = getNum('manual-nut-amount', 1);
-      const amountRemaining = getNum('manual-nut-amount-remaining', amount);
+      const stockStatusEl = document.getElementById('manual-nut-stock-status');
+      const stockStatus = (stockStatusEl && ['have', 'half', 'low', 'out'].includes(stockStatusEl.value)) ? stockStatusEl.value : 'have';
       const unit = (document.getElementById('manual-nut-unit') || {}).value || 'items';
       const category = (document.getElementById('manual-nut-cat') || {}).value || 'pantry_staples';
       const storage = (document.getElementById('manual-nut-storage') || {}).value || 'fridge-main';
@@ -2654,7 +2653,7 @@
         brand,
         genericName,
         amount,
-        amountRemaining,
+        stockStatus,
         unit,
         serving,
         servingGrams,
@@ -2742,7 +2741,8 @@
           pItem.brand = brand;
           pItem.genericName = genericName;
           pItem.amount = amount;
-          pItem.amountRemaining = amountRemaining;
+          pItem.stockStatus = stockStatus;
+          if (stockStatus === 'out') pItem.useMeFirst = false;
           pItem.unit = unit;
           pItem.serving = serving;
           pItem.servingGrams = servingGrams;
@@ -2831,8 +2831,6 @@
       window.renderEstimatedTildeIcon = renderEstimatedTildeIcon;
       window.renderNutrientVerificationBadge = renderNutrientVerificationBadge;
       window.estimateMicronutrientsForFood = estimateMicronutrientsForFood;
-      window.inspectScannedProductFullDetails = inspectScannedProductFullDetails;
-      window.openManualNutritionFromScanner = openManualNutritionFromScanner;
       window.openManualNutritionModal = openManualNutritionModal;
       window.closeManualNutritionModal = closeManualNutritionModal;
       window.switchManualNutMicroTab = switchManualNutMicroTab;
@@ -2850,7 +2848,6 @@
       window.setLogMealType = setLogMealType;
       window.deleteFoodEntry = deleteFoodEntry;
       window.renderRemainingCaloriesDonut = renderRemainingCaloriesDonut;
-      window.triggerBarcodeScannerFromManualModal = triggerBarcodeScannerFromManualModal;
       window.autoSuggestGenericName = autoSuggestGenericName;
       window.extractGenericFoodName = extractGenericFoodName;
     }

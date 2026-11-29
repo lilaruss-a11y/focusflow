@@ -49,7 +49,7 @@
     }
   </script>
   <!-- FocusFlow Custom Stylesheet -->
-  <link rel="stylesheet" href="css/styles.css?v=150">
+  <link rel="stylesheet" href="css/styles.css?v=151">
   <script>
     function resetViewportZoom() {
       try {
@@ -5449,113 +5449,105 @@
         </div>
       </div>
 
-      <!-- 3. Quantity / Amount & Unit (Standardized Twin Matching Boxes) -->
-      <div class="p-3 rounded-2xl bg-dark-base border border-dark-border space-y-2 text-xs">
+      <!-- 3. Stock Status & Optional Original Package Size -->
+      <div class="p-3 rounded-2xl bg-dark-base border border-dark-border space-y-2.5 text-xs">
         <div class="flex items-center justify-between">
-          <span class="font-bold text-white text-[11px]">Quantity &amp; Stock Levels:</span>
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="markPantryDetailEmpty()" title="Mark Empty (0 remaining)" class="p-1.5 rounded-lg bg-dark-elevated hover:bg-rose-950/30 border border-dark-border hover:border-rose-400/40 text-rose-300 transition flex items-center justify-center">
-              <i data-lucide="package-open" class="w-3.5 h-3.5"></i>
-            </button>
-            <button type="button" onclick="moveActivePantryDetailToShoppingList()" title="Add to Grocery List" class="p-1.5 rounded-lg bg-pastel-sky/15 hover:bg-pastel-sky/25 border border-pastel-sky/30 text-pastel-sky transition flex items-center justify-center">
-              <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
-            </button>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <!-- Total Package Size -->
-          <div>
-            <label class="font-semibold text-slate-300 block mb-1 text-[11px]">Total Package Size</label>
-            <div class="flex items-center bg-dark-elevated border border-pastel-sky/50 focus-within:border-pastel-sky rounded-xl overflow-hidden transition shadow-sm h-10 w-full">
-              <input type="number" id="pantry-detail-amount" oninput="const rem = document.getElementById('pantry-detail-amount-remaining'); if (rem && (!rem.value || rem.dataset.linked === '1')) { rem.value = this.value; rem.dataset.linked = '1'; } updatePantryDetailStockBar();" step="any" min="0" placeholder="1" class="w-full bg-transparent px-3 py-1.5 text-white font-mono text-xs font-semibold focus:outline-none min-w-0">
-              <div class="relative shrink-0 border-l border-dark-border bg-dark-base/80 h-full px-2 flex items-center justify-center min-w-[70px] select-none cursor-pointer">
-                <span id="pantry-detail-unit-display-pkg" class="text-pastel-sky font-bold font-mono text-xs py-1 text-center pointer-events-none block">items</span>
-                <select id="pantry-detail-unit" onchange="setPantryDetailUnit(this.value)" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer z-10" title="Tap to change unit">
-                  <optgroup label="Weight (Solid Foods)">
-                    <option value="oz">oz</option>
-                    <option value="g">g</option>
-                    <option value="lb">lb</option>
-                  </optgroup>
-                  <optgroup label="Volume (Liquids &amp; Drinks)">
-                    <option value="fl oz">fl oz</option>
-                    <option value="ml">ml</option>
-                    <option value="l">L</option>
-                    <option value="cup">cup</option>
-                    <option value="gal">gal</option>
-                  </optgroup>
-                  <optgroup label="Count &amp; Portions">
-                    <option value="items" selected>items</option>
-                    <option value="servings">servings</option>
-                    <option value="pack">pack</option>
-                    <option value="can">can</option>
-                    <option value="bottle">bottle</option>
-                  </optgroup>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <!-- Amount Remaining -->
-          <div>
-            <label class="font-semibold text-slate-300 block mb-1 text-[11px]">Amount Remaining</label>
-            <div class="flex items-center bg-dark-elevated border border-pastel-sky/50 focus-within:border-pastel-sky rounded-xl overflow-hidden transition shadow-sm h-10 w-full" title="Current stock left in your kitchen">
-              <input type="number" id="pantry-detail-amount-remaining" oninput="this.dataset.linked = '0'; updatePantryDetailStockBar();" step="any" min="0" placeholder="1" class="w-full bg-transparent px-3 py-1.5 text-white font-mono text-xs font-semibold focus:outline-none min-w-0">
-              <div class="relative shrink-0 border-l border-dark-border bg-dark-base/80 h-full px-2 flex items-center justify-center min-w-[70px] select-none cursor-pointer" onclick="document.getElementById('pantry-detail-unit').focus(); document.getElementById('pantry-detail-unit').showPicker?.();" title="Tap unit to change">
-                <span id="pantry-detail-unit-display" class="text-pastel-sky font-bold font-mono text-xs py-1 text-center block">items</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <!-- Visual Stock Bar -->
-        <div class="pt-0.5 flex items-center gap-2">
-          <div class="flex-1 h-1.5 bg-dark-elevated rounded-full overflow-hidden border border-dark-border/60">
-            <div id="pantry-detail-stock-bar" class="h-full bg-pastel-mint rounded-full transition-all duration-300" style="width: 100%;"></div>
-          </div>
-          <span id="pantry-detail-stock-pct" class="text-[10px] font-mono font-bold text-pastel-mint shrink-0">100%</span>
-        </div>
-      </div>
-
-      <!-- 4. Dates & Freshness Tracking (Best By Prominent, Extra Dates Tucked) -->
-      <div class="p-3 rounded-2xl bg-dark-base border border-dark-border space-y-2 text-xs relative">
-        <div class="flex items-center justify-between gap-2">
-          <span class="font-bold text-white text-[11px]">Best By Date:</span>
-          <div class="flex items-center gap-1.5 relative">
-            <button type="button" onclick="applySmartPantryDetailExpiration()" class="text-[10px] text-pastel-sky hover:underline font-mono">Estimate</button>
-            <button type="button" id="pantry-detail-freshness-badge" onclick="showPantryDetailFreshnessInfo()" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pastel-mint/20 text-pastel-mint border border-pastel-mint/30 cursor-pointer hover:opacity-80 transition" title="Tap to see how this was calculated">✓ Fresh</button>
-            <!-- Expanded Freshness Explanation Overlay -->
-            <div id="pantry-detail-freshness-overlay" class="hidden absolute right-0 top-full mt-1.5 z-30 w-64 p-2.5 rounded-xl bg-dark-elevated border border-pastel-mint/40 shadow-2xl text-[11px] text-slate-200 space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-pastel-mint text-[10px] uppercase tracking-wider">Freshness Estimate</span>
-                <button type="button" onclick="closePantryDetailFreshnessOverlay()" class="text-slate-400 hover:text-white p-0.5 leading-none" title="Close">
-                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                </button>
-              </div>
-              <p id="pantry-detail-freshness-overlay-text" class="text-[11px] text-slate-300 leading-snug"></p>
-            </div>
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <input type="date" id="pantry-detail-date-exp" class="flex-1 bg-dark-elevated border border-dark-border rounded-xl px-3 py-1.5 text-white font-mono text-xs shadow-sm min-w-0">
-          <button type="button" onclick="togglePantryDateDetails()" id="btn-toggle-pantry-dates" class="px-2.5 py-1.5 rounded-xl bg-dark-elevated hover:bg-slate-700 border border-dark-border text-slate-300 text-[10.5px] font-semibold flex items-center gap-1 transition shrink-0">
-            <span>More Dates</span>
-            <i id="icon-chevron-dates" data-lucide="chevron-down" class="w-3 h-3 text-slate-400 transition-transform"></i>
+          <span class="font-bold text-white text-[11px]">Stock Level:</span>
+          <button type="button" onclick="moveActivePantryDetailToShoppingList()" title="Add to Grocery List" class="px-2 py-1 rounded-lg bg-pastel-sky/15 hover:bg-pastel-sky/25 border border-pastel-sky/30 text-pastel-sky transition flex items-center gap-1 text-[10.5px] font-bold">
+            <i data-lucide="shopping-cart" class="w-3 h-3"></i>
+            <span>+ Shop</span>
           </button>
         </div>
-        <!-- Tucked Extra Dates Container -->
-        <div id="pantry-extra-dates-container" class="hidden pt-2 border-t border-dark-border/60 grid grid-cols-1 sm:grid-cols-2 gap-2 overflow-hidden">
-          <div class="min-w-0 overflow-hidden">
-            <label class="text-[9.5px] text-slate-400 block mb-1 uppercase tracking-wider font-semibold">Date Added</label>
-            <input type="date" id="pantry-detail-date-added" class="w-full max-w-full min-w-0 appearance-none box-border bg-dark-elevated border border-dark-border rounded-xl px-2 py-1.5 text-white font-mono text-[11px] shadow-sm">
+        <div class="grid grid-cols-4 gap-1.5">
+          <button type="button" id="btn-pantry-status-have" onclick="setPantryDetailStockStatus('have')" class="py-2 rounded-xl border border-pastel-mint bg-pastel-mint/20 text-pastel-mint font-bold text-xs transition active:scale-95">Have</button>
+          <button type="button" id="btn-pantry-status-half" onclick="setPantryDetailStockStatus('half')" class="py-2 rounded-xl border border-dark-border bg-dark-elevated text-slate-300 font-semibold text-xs transition active:scale-95">Half</button>
+          <button type="button" id="btn-pantry-status-low" onclick="setPantryDetailStockStatus('low')" class="py-2 rounded-xl border border-dark-border bg-dark-elevated text-slate-300 font-semibold text-xs transition active:scale-95">Low</button>
+          <button type="button" id="btn-pantry-status-out" onclick="setPantryDetailStockStatus('out')" class="py-2 rounded-xl border border-dark-border bg-dark-elevated text-slate-300 font-semibold text-xs transition active:scale-95">Out</button>
+        </div>
+
+        <!-- Compact Optional Original Package Size (Helps Sous Chef estimate how much is left) -->
+        <div class="pt-2 border-t border-dark-border/60 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <label for="pantry-detail-amount" class="font-semibold text-slate-300 block text-[11px]">Original Package Size <span class="text-slate-500 font-normal">(Optional)</span></label>
+            <span class="text-[10px] text-slate-400 block">Helps Sous Chef gauge rough amount left</span>
           </div>
-          <div class="min-w-0 overflow-hidden">
-            <label class="text-[9.5px] text-slate-400 block mb-1 uppercase tracking-wider font-semibold">First Opened</label>
-            <input type="date" id="pantry-detail-date-opened" class="w-full max-w-full min-w-0 appearance-none box-border bg-dark-elevated border border-dark-border rounded-xl px-2 py-1.5 text-white font-mono text-[11px] shadow-sm">
+          <div class="flex items-center bg-dark-elevated border border-dark-border focus-within:border-pastel-sky rounded-xl overflow-hidden transition h-9 w-36 shrink-0">
+            <input type="number" id="pantry-detail-amount" step="any" min="0" placeholder="—" class="w-full bg-transparent px-2.5 py-1 text-white font-mono text-xs font-semibold focus:outline-none min-w-0">
+            <div class="relative shrink-0 border-l border-dark-border bg-dark-base/80 h-full px-2 flex items-center justify-center min-w-[62px] select-none cursor-pointer">
+              <span id="pantry-detail-unit-display-pkg" class="text-pastel-sky font-bold font-mono text-[11px] py-1 text-center pointer-events-none block">items</span>
+              <select id="pantry-detail-unit" onchange="setPantryDetailUnit(this.value)" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer z-10" title="Tap to change unit">
+                <optgroup label="Weight (Solid Foods)">
+                  <option value="oz">oz</option>
+                  <option value="g">g</option>
+                  <option value="lb">lb</option>
+                </optgroup>
+                <optgroup label="Volume (Liquids &amp; Drinks)">
+                  <option value="fl oz">fl oz</option>
+                  <option value="ml">ml</option>
+                  <option value="l">L</option>
+                  <option value="cup">cup</option>
+                  <option value="gal">gal</option>
+                </optgroup>
+                <optgroup label="Count &amp; Portions">
+                  <option value="items" selected>items</option>
+                  <option value="servings">servings</option>
+                  <option value="pack">pack</option>
+                  <option value="can">can</option>
+                  <option value="bottle">bottle</option>
+                </optgroup>
+              </select>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- 5. Nutritional Profile at Bottom (Macro Donut + Core Health Metrics + Highlights) -->
-      <div class="p-3.5 rounded-2xl bg-dark-base border border-dark-border space-y-2.5 text-xs">
+      <!-- 4. Use Me First Priority & Optional Date -->
+      <div class="p-3 rounded-2xl bg-dark-base border border-dark-border space-y-2.5 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <i data-lucide="flame" class="w-4 h-4 text-pastel-coral shrink-0"></i>
+            <div class="min-w-0">
+              <span class="font-bold text-white text-[11px] block">Use Me First</span>
+              <span class="text-[10px] text-slate-400 block">Pin to top of pantry for this week's meals</span>
+            </div>
+          </div>
+          <button type="button" id="btn-pantry-detail-use-me-first" onclick="togglePantryDetailUseMeFirst()" class="px-3 py-1.5 rounded-xl bg-dark-elevated border border-dark-border text-slate-300 font-bold text-[11px] transition shrink-0">
+            Off
+          </button>
+        </div>
+
+        <input type="text" id="pantry-detail-use-me-first-note" placeholder="Optional note (e.g. half a bag, cook by Thursday)" class="w-full bg-dark-elevated border border-dark-border focus:border-pastel-coral rounded-xl px-3 py-1.5 text-white text-xs placeholder:text-slate-500 focus:outline-none">
+
+        <!-- Collapsed Optional Best By Date -->
+        <div class="pt-1 border-t border-dark-border/50">
+          <button type="button" onclick="togglePantryDetailOptionalDate()" class="w-full flex items-center justify-between text-[11px] text-slate-400 hover:text-slate-200 transition py-0.5">
+            <span class="flex items-center gap-1.5 font-semibold">
+              <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+              <span id="pantry-detail-optional-date-label">Optional Date (None set)</span>
+            </span>
+            <i id="icon-chevron-dates" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform"></i>
+          </button>
+          <div id="pantry-optional-date-container" class="hidden pt-2 flex items-center gap-2">
+            <input type="date" id="pantry-detail-date-exp" oninput="updatePantryDetailOptionalDateLabel()" class="flex-1 bg-dark-elevated border border-dark-border rounded-xl px-3 py-1.5 text-white font-mono text-xs shadow-sm min-w-0">
+            <button type="button" onclick="clearPantryDetailOptionalDate()" class="px-2.5 py-1.5 rounded-xl bg-dark-elevated hover:bg-slate-700 border border-dark-border text-slate-400 hover:text-white text-[11px] font-semibold shrink-0">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Collapsible Nutritional Profile (Collapsed by Default) -->
+      <div class="p-3 rounded-2xl bg-dark-base border border-dark-border space-y-2.5 text-xs">
+        <button type="button" onclick="togglePantryDetailNutritionCard()" class="w-full flex items-center justify-between gap-2 text-left">
+          <div class="flex items-center gap-2 min-w-0">
+            <i data-lucide="pie-chart" class="w-4 h-4 text-pastel-mint shrink-0"></i>
+            <div class="min-w-0">
+              <span class="font-bold text-slate-200 text-[11px] block">Nutrition Info <span class="text-slate-500 font-normal">(Optional)</span></span>
+              <span id="pantry-detail-nutrition-collapsed-summary" class="text-[10px] text-slate-400 font-mono block truncate">Tap to view macros, servings &amp; log food</span>
+            </div>
+          </div>
+          <i id="icon-chevron-pantry-nutrition" data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform shrink-0"></i>
+        </button>
+
+        <div id="pantry-detail-nutrition-body" class="hidden space-y-2.5 pt-2 border-t border-dark-border/60">
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
             <span class="text-[10px] text-slate-400 uppercase tracking-wider block font-bold">Nutritional Facts</span>
@@ -5610,10 +5602,6 @@
               <input type="date" id="pantry-log-date" class="w-full max-w-full min-w-0 appearance-none box-border bg-dark-base border border-dark-border rounded-lg px-2 py-1 text-white font-mono text-[11px] focus:outline-none focus:border-pastel-mint">
             </div>
           </div>
-          <label class="flex items-center gap-2 text-slate-300 text-[10.5px] cursor-pointer select-none">
-            <input type="checkbox" id="pantry-log-subtract" checked class="rounded border-dark-border bg-dark-base text-pastel-mint focus:ring-0">
-            <span>Subtract from pantry stock</span>
-          </label>
           <div class="flex items-center justify-end gap-1.5 pt-0.5">
             <button type="button" onclick="closePantryDetailLogPanel()" class="px-2.5 py-1 rounded-lg bg-dark-base border border-dark-border text-slate-300 hover:text-white text-[10.5px] font-semibold transition">Cancel</button>
             <button type="button" onclick="confirmPantryDetailLog()" class="px-3 py-1 rounded-lg bg-pastel-mint text-dark-base font-bold text-[10.5px] hover:opacity-90 transition">Confirm Log</button>
@@ -5629,17 +5617,17 @@
         <span class="hidden" id="pantry-detail-carbs">0</span>
         <span class="hidden" id="pantry-detail-fat">0</span>
 
-        <!-- Swipeable Watch-Out vs Healthy Boosters Summary -->
+        <!-- Swipeable Sugar/Sodium/Sat Fat vs Healthy Boosters Summary -->
         <div id="pantry-nutrient-swipe-wrap" class="space-y-1.5" ontouchstart="this.dataset.tx = event.touches[0].clientX" ontouchend="const dx = event.changedTouches[0].clientX - (parseFloat(this.dataset.tx)||0); if (dx < -35) switchPantryNutrientSummaryPage(1); else if (dx > 35) switchPantryNutrientSummaryPage(0);">
           <div class="flex items-center justify-between px-0.5">
-            <span id="pantry-nutrient-page-title" class="text-[10px] font-bold text-pastel-peach uppercase tracking-wider">Watch Out</span>
+            <span id="pantry-nutrient-page-title" class="text-[10px] font-bold text-slate-300 uppercase tracking-wider">Sugar, Sodium &amp; Sat Fat</span>
             <div class="flex items-center gap-1.5">
-              <button type="button" id="dot-pantry-nut-0" onclick="switchPantryNutrientSummaryPage(0)" class="w-2 h-2 rounded-full bg-pastel-peach transition" title="Watch Out Nutrients"></button>
+              <button type="button" id="dot-pantry-nut-0" onclick="switchPantryNutrientSummaryPage(0)" class="w-2 h-2 rounded-full bg-pastel-sky transition" title="Sugar, Sodium &amp; Sat Fat"></button>
               <button type="button" id="dot-pantry-nut-1" onclick="switchPantryNutrientSummaryPage(1)" class="w-2 h-2 rounded-full bg-slate-600 transition" title="Healthy Boosters"></button>
             </div>
           </div>
 
-          <!-- Page 0: Watch Out (Sugars, Sat Fat, Sodium, Cholesterol/Trans) -->
+          <!-- Page 0: Sugar, Sodium & Sat Fat -->
           <div id="pantry-nutrient-page-0" class="grid grid-cols-4 gap-1.5 text-center font-mono text-[10px]">
             <div class="p-1.5 rounded-xl bg-dark-elevated/80 border border-pastel-butter/30">
               <span class="text-slate-400 block text-[9px] font-sans font-semibold">Sugars</span>
@@ -5731,6 +5719,7 @@
         </div>
 
         <div class="text-[10px] text-slate-400 font-mono pt-0.5 hidden" id="pantry-detail-micros"></div>
+        </div>
       </div>
 
       <!-- 5b. Add Destination Options (Meal Plan / Shopping) -->
@@ -5879,14 +5868,14 @@
         </div>
 
         <div class="space-y-2.5">
-          <!-- Row 1: Total Package Size and Amount Remaining Side-by-Side (100% Identical Matching Container & Font Styling) -->
+          <!-- Row 1: Original Package Size (Optional) & Simple Stock Level -->
           <div class="grid grid-cols-2 gap-2">
-            <!-- Total Package Size -->
+            <!-- Original Package Size -->
             <div>
-              <label class="font-semibold text-slate-300 block mb-1">Total Package Size</label>
+              <label class="font-semibold text-slate-300 block mb-1">Original Package Size <span class="text-slate-500 font-normal">(Optional)</span></label>
               <div class="flex items-center bg-dark-base border border-pastel-sky/50 focus-within:border-pastel-sky rounded-xl overflow-hidden transition shadow-sm h-11 w-full">
-                <input type="number" id="manual-nut-amount" oninput="const rem = document.getElementById('manual-nut-amount-remaining'); if (rem && (!rem.value || rem.dataset.linked === '1')) { rem.value = this.value; rem.dataset.linked = '1'; }" step="any" min="0" value="1" placeholder="1" class="w-full bg-transparent px-3 py-2 text-white font-mono text-sm font-semibold focus:outline-none min-w-0">
-                <div class="relative shrink-0 border-l border-dark-border bg-dark-elevated/80 h-full px-2.5 flex items-center justify-center min-w-[80px] select-none cursor-pointer">
+                <input type="number" id="manual-nut-amount" step="any" min="0" value="1" placeholder="1" class="w-full bg-transparent px-3 py-2 text-white font-mono text-sm font-semibold focus:outline-none min-w-0">
+                <div class="relative shrink-0 border-l border-dark-border bg-dark-elevated/80 h-full px-2.5 flex items-center justify-center min-w-[76px] select-none cursor-pointer">
                   <span id="manual-nut-unit-display-pkg" class="text-pastel-sky font-bold font-mono text-sm py-1 text-center pointer-events-none block">items</span>
                   <select id="manual-nut-unit" onchange="onManualNutritionUnitChange(this.value)" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer z-10" title="Tap to change unit">
                     <option value="items" selected>items</option>
@@ -5903,15 +5892,15 @@
               </div>
             </div>
 
-            <!-- Amount Remaining -->
+            <!-- Simple Stock Level -->
             <div>
-              <label class="font-semibold text-slate-300 block mb-1">Amount Remaining</label>
-              <div class="flex items-center bg-dark-base border border-pastel-sky/50 focus-within:border-pastel-sky rounded-xl overflow-hidden transition shadow-sm h-11 w-full" title="How much of the item is currently left in your kitchen">
-                <input type="number" id="manual-nut-amount-remaining" oninput="this.dataset.linked = '0';" step="any" min="0" placeholder="1" class="w-full bg-transparent px-3 py-2 text-white font-mono text-sm font-semibold focus:outline-none min-w-0">
-                <div class="relative shrink-0 border-l border-dark-border bg-dark-elevated/80 h-full px-2.5 flex items-center justify-center min-w-[80px] select-none cursor-pointer" onclick="document.getElementById('manual-nut-unit').focus(); document.getElementById('manual-nut-unit').showPicker?.();" title="Tap unit to change">
-                  <span id="manual-nut-unit-display" class="text-pastel-sky font-bold font-mono text-sm py-1 text-center block">items</span>
-                </div>
-              </div>
+              <label class="font-semibold text-slate-300 block mb-1">Stock Level</label>
+              <select id="manual-nut-stock-status" class="w-full h-11 bg-dark-base border border-dark-border rounded-xl px-3 py-2 text-white font-semibold text-xs focus:border-pastel-mint">
+                <option value="have" selected>Have (Full / Plenty)</option>
+                <option value="half">Half (About Half Left)</option>
+                <option value="low">Low (Running Low)</option>
+                <option value="out">Out (Empty)</option>
+              </select>
             </div>
           </div>
 
@@ -6046,7 +6035,7 @@
             </div>
           </div>
           <!-- Action Buttons / Status -->
-          <div class="flex items-center gap-1.5 shrink-0 pt-0.5 flex-wrap">
+          <div class="flex items-center gap-1.5 w-full sm:w-auto pt-0.5 flex-wrap">
             <button type="button" onclick="requestWholeFoodLookupModal()" class="px-2.5 py-1.5 rounded-xl bg-dark-base border border-pastel-mint/40 text-pastel-mint hover:bg-pastel-mint/10 font-bold text-xs transition shadow-sm" title="Search official clinical USDA reference data for fresh produce or whole foods without labels">
               🌱 Whole Food / No Label
             </button>
@@ -6809,6 +6798,19 @@
         </div>
       </div>
 
+      <!-- 4. Optional 1-Tap Pantry Check for Used Ingredients -->
+      <div id="wrapup-pantry-check-card" class="hidden p-3.5 rounded-2xl bg-dark-base border border-pastel-mint/30 space-y-2.5 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold text-white flex items-center gap-1.5">
+            <i data-lucide="package-check" class="w-4 h-4 text-pastel-mint shrink-0"></i>
+            <span>Update Used Ingredients <span class="text-slate-400 font-normal">(Optional)</span></span>
+          </span>
+          <span class="text-[10px] text-slate-400">1 tap per item</span>
+        </div>
+        <p class="text-[11px] text-slate-400 leading-snug">Tap any ingredient below if cooking changed how much you have left — or skip it completely.</p>
+        <div id="wrapup-pantry-check-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
+      </div>
+
       <!-- Commit Button -->
       <button type="button" onclick="commitCookingWrapup()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-pastel-coral via-pastel-peach to-pastel-mint text-dark-base font-extrabold text-xs flex items-center justify-center gap-2 shadow-xl shadow-pastel-coral/20 hover:opacity-95 transition active:scale-[0.98]">
         <i data-lucide="check-check" class="w-4 h-4"></i>
@@ -7378,12 +7380,12 @@
   <script src="js/sync.js?v=48"></script>
   <script src="js/timeline.js?v=48"></script>
   <script src="js/calendar-categories.js?v=48"></script>
-  <script src="js/kitchen.js?v=150"></script>
+  <script src="js/kitchen.js?v=151"></script>
   <script src="js/recipes.js?v=149"></script>
   <script src="js/shopping.js?v=150"></script>
   <script src="js/chef.js?v=137"></script>
   <script src="js/body-profile.js?v=94"></script>
-  <script src="js/nutrition.js?v=148"></script>
+  <script src="js/nutrition.js?v=151"></script>
   <script src="js/barcode.js?v=137"></script>
   <script src="js/health.js?v=94"></script>
   <script src="js/biometrics.js?v=94"></script>

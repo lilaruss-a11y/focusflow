@@ -3045,10 +3045,10 @@
         p1.classList.add('hidden');
         p0.classList.remove('hidden');
         if (title) {
-          title.textContent = 'Watch Out';
-          title.className = 'text-[10px] font-bold text-pastel-peach uppercase tracking-wider';
+          title.textContent = 'Sugar, Sodium & Sat Fat';
+          title.className = 'text-[10px] font-bold text-slate-300 uppercase tracking-wider';
         }
-        if (d0) d0.className = 'w-2 h-2 rounded-full bg-pastel-peach transition';
+        if (d0) d0.className = 'w-2 h-2 rounded-full bg-pastel-sky transition';
         if (d1) d1.className = 'w-2 h-2 rounded-full bg-slate-600 transition';
       }
     }
@@ -3088,12 +3088,10 @@
 
       const mealSelect = document.getElementById('pantry-log-meal');
       const dateInput = document.getElementById('pantry-log-date');
-      const subCheckbox = document.getElementById('pantry-log-subtract');
 
       const meal = mealSelect ? mealSelect.value : 'snack';
       const todayStr = (typeof getTodayStr === 'function') ? getTodayStr() : new Date().toISOString().split('T')[0];
       const logDate = (dateInput && dateInput.value) ? dateInput.value : todayStr;
-      const shouldSubtract = subCheckbox ? subCheckbox.checked : true;
 
       if (!Array.isArray(state.foodLog)) state.foodLog = [];
 
@@ -3111,18 +3109,6 @@
         sodium: Math.round((nut.sodium || 0) * scale),
         meal: meal
       });
-
-      if (shouldSubtract) {
-        const remInput = document.getElementById('pantry-detail-amount-remaining');
-        const curRem = item.amountRemaining != null ? parseFloat(item.amountRemaining) : (parseFloat(item.amount) || 1);
-        const newRem = Math.max(0, Math.round((curRem - scale) * 100) / 100);
-        item.amountRemaining = newRem;
-        if (remInput) {
-          remInput.value = newRem;
-          remInput.dataset.linked = '0';
-        }
-        updatePantryDetailStockBar();
-      }
 
       closePantryDetailLogPanel();
       saveAppState();
@@ -3329,6 +3315,16 @@
       }
     }
 
+    function togglePantryDetailNutritionCard() {
+      const body = document.getElementById('pantry-detail-nutrition-body');
+      const chevron = document.getElementById('icon-chevron-pantry-nutrition');
+      if (!body) return;
+      const isHidden = body.classList.contains('hidden');
+      body.classList.toggle('hidden', !isHidden);
+      if (chevron) chevron.style.transform = isHidden ? 'rotate(180deg)' : '';
+      if (window.lucide) lucide.createIcons();
+    }
+
     function togglePantryFullNutritionBreakdown() {
       const panel = document.getElementById('pantry-full-nutrition-panel');
       const text = document.getElementById('text-toggle-pantry-full-nutrition');
@@ -3384,6 +3380,7 @@
           name: item.name || '',
           brand: item.brand || '',
           amount: item.amount != null ? item.amount : 1,
+          stockStatus: getPantryStockStatus(item),
           unit: item.unit || 'items',
           serving: item.serving || item.nutrition?.serving || '1 serving',
           servingGrams: item.servingGrams || item.nutrition?.servingGrams || 100,
@@ -3546,6 +3543,84 @@
       alertBox(`Added "${finalName}" (${qtyStr}) to your Shopping List!`, "Added to Groceries");
     }
 
+    function setPantryDetailStockStatus(status) {
+      const valid = ['have', 'half', 'low', 'out'].includes(status) ? status : 'have';
+      if (state.activePantryDetailItem) {
+        state.activePantryDetailItem.stockStatus = valid;
+        if (valid === 'out') {
+          state.activePantryDetailItem.useMeFirst = false;
+          updatePantryDetailUseMeFirstUI(false);
+        }
+      }
+      const styles = {
+        have: 'py-2 rounded-xl border border-pastel-mint bg-pastel-mint/20 text-pastel-mint font-bold text-xs transition active:scale-95',
+        half: 'py-2 rounded-xl border border-pastel-sky bg-pastel-sky/20 text-pastel-sky font-bold text-xs transition active:scale-95',
+        low: 'py-2 rounded-xl border border-pastel-butter bg-pastel-butter/20 text-pastel-butter font-bold text-xs transition active:scale-95',
+        out: 'py-2 rounded-xl border border-pastel-coral bg-pastel-coral/20 text-pastel-coral font-bold text-xs transition active:scale-95'
+      };
+      const inactive = 'py-2 rounded-xl border border-dark-border bg-dark-elevated text-slate-300 hover:text-white font-semibold text-xs transition active:scale-95';
+      ['have', 'half', 'low', 'out'].forEach(s => {
+        const btn = document.getElementById(`btn-pantry-status-${s}`);
+        if (btn) btn.className = (s === valid) ? styles[s] : inactive;
+      });
+    }
+
+    function updatePantryDetailUseMeFirstUI(isOn) {
+      const btn = document.getElementById('btn-pantry-detail-use-me-first');
+      if (!btn) return;
+      if (isOn) {
+        btn.textContent = 'On';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-pastel-coral/20 border border-pastel-coral text-pastel-coral font-bold text-[11px] transition shrink-0';
+      } else {
+        btn.textContent = 'Off';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-dark-elevated border border-dark-border text-slate-300 font-bold text-[11px] transition shrink-0';
+      }
+    }
+
+    function togglePantryDetailUseMeFirst() {
+      if (!state.activePantryDetailItem) return;
+      const next = !Boolean(state.activePantryDetailItem.useMeFirst);
+      state.activePantryDetailItem.useMeFirst = next;
+      if (next && getPantryStockStatus(state.activePantryDetailItem) === 'out') {
+        setPantryDetailStockStatus('have');
+      }
+      updatePantryDetailUseMeFirstUI(next);
+    }
+
+    function updatePantryDetailOptionalDateLabel() {
+      const dateInput = document.getElementById('pantry-detail-date-exp');
+      const label = document.getElementById('pantry-detail-optional-date-label');
+      if (!label) return;
+      const val = dateInput ? (dateInput.value || '').trim() : '';
+      label.textContent = val ? `Optional Date (${val})` : 'Optional Date (None set)';
+    }
+
+    function togglePantryDetailOptionalDate() {
+      const container = document.getElementById('pantry-optional-date-container');
+      const chevron = document.getElementById('icon-chevron-dates');
+      if (!container) return;
+      const isHidden = container.classList.contains('hidden');
+      container.classList.toggle('hidden', !isHidden);
+      if (chevron) chevron.style.transform = isHidden ? 'rotate(180deg)' : '';
+    }
+
+    function clearPantryDetailOptionalDate() {
+      const dateInput = document.getElementById('pantry-detail-date-exp');
+      if (dateInput) dateInput.value = '';
+      if (state.activePantryDetailItem) state.activePantryDetailItem.expirationDate = '';
+      updatePantryDetailOptionalDateLabel();
+    }
+
+    function togglePantryDetailNutritionCard() {
+      const body = document.getElementById('pantry-detail-nutrition-body');
+      const chevron = document.getElementById('icon-chevron-pantry-nutrition');
+      if (!body) return;
+      const isHidden = body.classList.contains('hidden');
+      body.classList.toggle('hidden', !isHidden);
+      if (chevron) chevron.style.transform = isHidden ? 'rotate(180deg)' : '';
+      if (window.lucide) lucide.createIcons();
+    }
+
     function openPantryItemDetailModal(idOrItem, options = {}) {
       const item = (typeof idOrItem === 'object' && idOrItem !== null)
         ? idOrItem
@@ -3558,22 +3633,19 @@
       const nameInput = document.getElementById('pantry-detail-name-input');
       const catSelect = document.getElementById('pantry-detail-category-select');
       const verifiedBadge = document.getElementById('pantry-detail-verified-badge');
-      const freshnessBadge = document.getElementById('pantry-detail-freshness-badge');
-      const dateAddedInput = document.getElementById('pantry-detail-date-added');
-      const dateOpenedInput = document.getElementById('pantry-detail-date-opened');
       const dateExpInput = document.getElementById('pantry-detail-date-exp');
+      const useFirstNoteInput = document.getElementById('pantry-detail-use-me-first-note');
 
       if (nameInput) nameInput.value = item.name || '';
       if (catSelect) catSelect.value = item.category || 'vegetables';
+
       const amtInput = document.getElementById('pantry-detail-amount');
-      if (amtInput) amtInput.value = item.amount != null ? item.amount : 1;
-      const amtRemInput = document.getElementById('pantry-detail-amount-remaining');
-      if (amtRemInput) {
-        amtRemInput.value = item.amountRemaining != null ? item.amountRemaining : (item.amount != null ? item.amount : 1);
-        amtRemInput.dataset.linked = item.amountRemaining != null ? '0' : '1';
-      }
+      if (amtInput) amtInput.value = (item.amount != null && item.amount !== '') ? item.amount : '';
       setPantryDetailUnit(item.unit || 'items');
-      updatePantryDetailStockBar();
+      setPantryDetailStockStatus(getPantryStockStatus(item));
+
+      updatePantryDetailUseMeFirstUI(Boolean(item.useMeFirst) && getPantryStockStatus(item) !== 'out');
+      if (useFirstNoteInput) useFirstNoteInput.value = item.useMeFirstNote || '';
 
       // Find unified match across recipes, USDA whole foods, or barcode catalog
       const unifiedMatches = (typeof getUnifiedFoodOrMeal === 'function') ? getUnifiedFoodOrMeal(item.name) : [];
@@ -3618,55 +3690,36 @@
         }
       }
 
-      // Render scaled nutrients (default 1.0x)
+      // Render scaled nutrients (default 1.0x) and update collapsed summary line
       renderPantryItemDetailNutrients(item, 1.0);
+      const collapsedSummary = document.getElementById('pantry-detail-nutrition-collapsed-summary');
+      if (collapsedSummary) {
+        const k = Math.round(item.nutrition?.kcal || 0);
+        const srv = item.serving || item.nutrition?.serving || '1 serving';
+        collapsedSummary.textContent = k > 0 ? `${k} kcal / ${srv} — tap to view or log` : 'Tap to view macros, servings & log food';
+      }
 
       const microEl = document.getElementById('pantry-detail-micros');
-      if (microEl) {
-        microEl.textContent = '';
-      }
+      if (microEl) microEl.textContent = '';
 
       if (verifiedBadge) {
         const isVerified = Boolean(item.isVerified || (item.sourceBadge && item.sourceBadge.includes('✓')));
         if (isVerified) {
           const shield = (typeof renderVerifiedShieldIcon === 'function') ? renderVerifiedShieldIcon() : '✓';
-          verifiedBadge.innerHTML = `${shield} ${(item.sourceBadge || (match ? "Verified USDA Whole Food" : "Verified Clinical Nutrition Profile")).replace(/^✓\s*/, '')}`;
+          verifiedBadge.innerHTML = `${shield} ${(item.sourceBadge || (match ? "Verified USDA Whole Food" : "Verified Nutrition")).replace(/^✓\s*/, '')}`;
           verifiedBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950/40 text-emerald-300 border border-emerald-400/30 inline-flex items-center gap-0.5";
         } else {
           const tilde = (typeof renderEstimatedTildeIcon === 'function') ? renderEstimatedTildeIcon() : '~';
-          verifiedBadge.innerHTML = `${tilde} Clinical Estimate`;
+          verifiedBadge.innerHTML = `${tilde} Estimated Nutrition`;
           verifiedBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-950/40 text-amber-300 border border-amber-400/30 inline-flex items-center gap-0.5";
         }
       }
 
-      if (dateAddedInput) dateAddedInput.value = item.dateAdded || new Date().toISOString().split('T')[0];
-      if (dateOpenedInput) dateOpenedInput.value = item.dateOpened || '';
+      // Optional Date: never auto-fill a guessed expiration date; keep blank unless user set one
       if (dateExpInput) {
-        if (!item.expirationDate) {
-          const est = calculateSmartExpiration(item.name, item.category, item.storage, item.format);
-          const recExp = new Date();
-          recExp.setDate(recExp.getDate() + est.days);
-          item.expirationDate = recExp.toISOString().split('T')[0];
-        }
-        dateExpInput.value = item.expirationDate;
+        dateExpInput.value = item.expirationDate || '';
       }
-
-      // Freshness status
-      if (freshnessBadge) {
-        const exp = new Date(item.expirationDate);
-        const now = new Date();
-        const diff = Math.ceil((exp - now) / (1000 * 60 * 60 * 24));
-        if (diff < 0) {
-          freshnessBadge.textContent = "⚠️ Expired";
-          freshnessBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-950/40 text-rose-300 border border-rose-400/30";
-        } else if (diff <= 7) {
-          freshnessBadge.textContent = `⚠️ Expiring in ${diff} days`;
-          freshnessBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-950/40 text-amber-300 border border-amber-400/30";
-        } else {
-          freshnessBadge.textContent = `✓ Fresh (${diff} days)`;
-          freshnessBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950/40 text-emerald-300 border border-emerald-400/30";
-        }
-      }
+      updatePantryDetailOptionalDateLabel();
 
       const activeStorage = item.storage || getItemZone(item);
       setPantryDetailStorage(activeStorage);
@@ -3679,7 +3732,7 @@
         : (item.category === 'condiments' ? 'spices' : item.category);
       setPantryDetailCategory(activeCategory);
 
-      // Ensure all 3 open layout sections and date details start closed on open
+      // Ensure all 3 open layout sections, optional date, and nutrition card start collapsed on open
       const tabActiveBorders = {
         storage: 'border-pastel-sky',
         format: 'border-pastel-mint',
@@ -3694,22 +3747,26 @@
           tabBtn.classList.add('border-dark-border');
         }
       });
-      const extraDates = document.getElementById('pantry-extra-dates-container');
+
+      const optDateBox = document.getElementById('pantry-optional-date-container');
       const datesChevron = document.getElementById('icon-chevron-dates');
-      if (extraDates) extraDates.classList.add('hidden');
+      if (optDateBox) optDateBox.classList.add('hidden');
       if (datesChevron) datesChevron.style.transform = '';
-      closePantryDetailFreshnessOverlay();
+
+      const nutBody = document.getElementById('pantry-detail-nutrition-body');
+      const nutCardChevron = document.getElementById('icon-chevron-pantry-nutrition');
+      if (nutBody) nutBody.classList.add('hidden');
+      if (nutCardChevron) nutCardChevron.style.transform = '';
+
       closePantryDetailLogPanel();
 
-      // Ensure full nutrition panel starts collapsed on open
+      // Ensure full nutrition breakdown inside nutrition card also starts collapsed
       const nutPanel = document.getElementById('pantry-full-nutrition-panel');
       const nutText = document.getElementById('text-toggle-pantry-full-nutrition');
       const nutIcon = document.getElementById('icon-toggle-pantry-full-nutrition');
       if (nutPanel) nutPanel.classList.add('hidden');
       if (nutText) nutText.textContent = 'View Full Nutrition Breakdown';
       if (nutIcon) nutIcon.setAttribute('data-lucide', 'chevron-down');
-
-      updatePantryDetailSmartExpirationTip();
 
       const deleteBtn = document.getElementById('btn-pantry-detail-delete');
       const saveBtn = document.getElementById('btn-pantry-detail-save');
@@ -3741,14 +3798,6 @@
       if (modal) modal.classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
       playChime('bell');
-
-      if (options && options.focusAmountRemaining && amtRemInput) {
-        setTimeout(() => {
-          amtRemInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          amtRemInput.focus();
-          amtRemInput.select();
-        }, 60);
-      }
     }
 
     function togglePantryDetailSection(section) {
@@ -3968,25 +4017,25 @@
       const item = state.activePantryDetailItem;
       const nameInput = document.getElementById('pantry-detail-name-input');
       const catSelect = document.getElementById('pantry-detail-category-select');
-      const dateAddedInput = document.getElementById('pantry-detail-date-added');
-      const dateOpenedInput = document.getElementById('pantry-detail-date-opened');
       const dateExpInput = document.getElementById('pantry-detail-date-exp');
+      const useFirstNoteInput = document.getElementById('pantry-detail-use-me-first-note');
 
       if (nameInput && nameInput.value.trim()) item.name = nameInput.value.trim();
       if (catSelect && catSelect.value) item.category = catSelect.value;
-      if (dateAddedInput) item.dateAdded = dateAddedInput.value;
-      if (dateOpenedInput) item.dateOpened = dateOpenedInput.value;
-      if (dateExpInput) item.expirationDate = dateExpInput.value;
+      if (dateExpInput) item.expirationDate = dateExpInput.value || '';
+      if (useFirstNoteInput) item.useMeFirstNote = useFirstNoteInput.value.trim();
+
+      item.stockStatus = getPantryStockStatus(item);
+      if (item.stockStatus === 'out') {
+        item.useMeFirst = false;
+      }
+
       const amtInput = document.getElementById('pantry-detail-amount');
-      const amtRemInput = document.getElementById('pantry-detail-amount-remaining');
       const unitInput = document.getElementById('pantry-detail-unit');
       if (amtInput) {
-        const val = parseFloat(amtInput.value);
-        item.amount = !isNaN(val) ? val : 1;
-      }
-      if (amtRemInput) {
-        const remVal = parseFloat(amtRemInput.value);
-        item.amountRemaining = !isNaN(remVal) ? remVal : item.amount;
+        const raw = amtInput.value.trim();
+        const val = parseFloat(raw);
+        item.amount = (raw !== '' && !isNaN(val) && val > 0) ? val : (item.amount || 1);
       }
       if (unitInput) {
         let uVal = unitInput.value || 'items';
@@ -4831,8 +4880,10 @@
         category: normCat,
         storage: normStorage,
         format: m.format || (typeof inferFoodFormat === 'function' ? inferFoodFormat(itemName, normStorage, normCat) : 'fresh'),
+        stockStatus: m.stockStatus || 'have',
+        useMeFirst: Boolean(m.useMeFirst),
+        useMeFirstNote: m.useMeFirstNote || '',
         amount: m.amount || 1,
-        amountRemaining: m.amountRemaining != null ? m.amountRemaining : (m.amount || 1),
         unit: m.unit || (m.type === 'recipe' ? 'servings' : 'items'),
         serving: srv,
         servingGrams: srvG,
@@ -5711,6 +5762,7 @@ RULES:
       window.setPantryDetailFormat = setPantryDetailFormat;
       window.openManualNutritionForLoggedFood = openManualNutritionForLoggedFood;
       window.switchPantryMicroTab = switchPantryMicroTab;
+      window.togglePantryDetailNutritionCard = togglePantryDetailNutritionCard;
       window.togglePantryFullNutritionBreakdown = togglePantryFullNutritionBreakdown;
       window.openManualNutritionModalForActivePantryItem = openManualNutritionModalForActivePantryItem;
       window.renderMicroBarRow = renderMicroBarRow;

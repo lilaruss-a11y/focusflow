@@ -1242,160 +1242,18 @@
 
       const nut = built.nutrition;
       const verifiedMap = nut.verifiedNutrients || {};
-      const profile = state.userProfile || {};
-      const standards = window.DAILY_NUTRITION_STANDARDS || {};
-
-      const macroDefs = [
-        { key: 'kcal', name: 'Energy (Calories)', unit: 'kcal', dv: profile.dailyCaloriesTarget || 2130, val: nut.kcal },
-        { key: 'protein', name: 'Protein', unit: 'g', dv: profile.dailyProteinTarget || 135, val: nut.protein },
-        { key: 'carbs', name: 'Total Carbohydrates', unit: 'g', dv: profile.dailyCarbsTarget || 240, val: nut.carbs },
-        { key: 'fat', name: 'Total Fat', unit: 'g', dv: profile.dailyFatTarget || 71, val: nut.fat },
-        { key: 'fiber', name: 'Dietary Fiber', unit: 'g', dv: profile.dailyFiberTarget || 30, val: nut.fiber },
-        { key: 'water', name: 'Water / Moisture', unit: 'ml', dv: profile.dailyWaterTargetMl || 2700, val: nut.water },
-        { key: 'sugar', name: 'Total Sugars', unit: 'g', dv: 50, isUpperLimit: true, val: nut.sugar },
-        { key: 'satFat', name: 'Saturated Fat', unit: 'g', dv: 20, isUpperLimit: true, val: nut.satFat },
-        { key: 'sodium', name: 'Sodium', unit: 'mg', dv: profile.dailySodiumTarget || 2300, isUpperLimit: true, val: nut.sodium }
-      ];
-
-      const renderClickableRow = (key, def, val, isVerified) => {
-        const baseBarHtml = renderMicroBarRow(key, def, val, isVerified);
-        const contribs = contribData?.contributorsByNutrient?.[key] || [];
-        const hasContribs = contribs.length > 0;
-        return `
-          <div data-recipe-nutrient-row="${key}" ${hasContribs ? `onclick="toggleRecipeNutrientContributors('${key}')"` : ''} class="${hasContribs ? 'cursor-pointer hover:ring-1 hover:ring-pastel-mint/50' : ''} rounded-xl transition">
-            ${baseBarHtml}
-            <div id="recipe-nutrient-contrib-${key}" class="hidden mt-1.5 mx-1 mb-1 p-2 rounded-lg bg-dark-base/90 border border-dark-border/80 space-y-1.5 text-[10px]"></div>
-          </div>
-        `;
-      };
-
-      const macroRowsHtml = macroDefs.map(m => renderClickableRow(m.key, m, m.val, Boolean(verifiedMap[m.key]))).join('');
-      const vitDefs = Object.keys(standards).filter(k => standards[k].type === 'vitamin');
-      const minDefs = Object.keys(standards).filter(k => standards[k].type === 'mineral');
-      const vitRowsHtml = vitDefs
-        .map(k => renderClickableRow(k, standards[k], nut.micros ? nut.micros[k] : null, Boolean(verifiedMap[k])))
-        .join('');
-      const minRowsHtml = minDefs
-        .map(k => renderClickableRow(k, standards[k], nut.micros ? nut.micros[k] : null, Boolean(verifiedMap[k])))
-        .join('');
-
-      const renderCollapsibleSection = (secKey, title, countLabel, accentClass, rowsHtml) => `
-        <div data-recipe-nut-section="${secKey}" class="space-y-1.5 pt-1 border-t border-dark-border/50">
-          <button type="button" onclick="toggleRecipeNutritionSection('${secKey}')" id="recipe-nut-sec-btn-${secKey}" class="sticky top-0 z-20 w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-dark-elevated/95 backdrop-blur-md border border-dark-border hover:border-pastel-mint/50 text-left shadow-sm transition">
-            <span class="text-[10.5px] font-bold ${accentClass} uppercase tracking-wider truncate">${title} (${countLabel})</span>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-dark-base border border-dark-border text-[10px] font-semibold text-slate-200 shrink-0">
-              <span id="recipe-nut-sec-label-${secKey}">Expand</span>
-              <i data-lucide="chevron-down" id="recipe-nut-sec-chev-${secKey}" class="w-3 h-3 transition-transform"></i>
-            </span>
-          </button>
-          <div id="recipe-nut-sec-body-${secKey}" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-0.5">
-            ${rowsHtml}
-          </div>
-        </div>
-      `;
-
-      panel.innerHTML = `
-        <div class="flex items-center justify-between flex-wrap gap-1 border-b border-dark-border/60 pb-2">
-          <span class="font-bold text-white text-xs flex items-center gap-1.5">
-            <i data-lucide="pie-chart" class="w-3.5 h-3.5 text-pastel-lavender"></i>
-            Nutritional Profile &amp; Daily Goal Impact
-          </span>
-          <span class="text-[10.5px] font-mono text-pastel-sky font-bold">1 serving = ${built.serving} (${built.servingGrams} g)</span>
-        </div>
-
-        <div class="grid grid-cols-4 gap-1.5 text-center font-mono">
-          <div class="p-2 rounded-xl bg-dark-elevated">
-            <span class="text-[9px] text-pastel-lavender font-bold block">ENERGY</span>
-            <span class="text-xs font-bold text-white">${nut.kcal} kcal</span>
-          </div>
-          <div class="p-2 rounded-xl bg-dark-elevated">
-            <span class="text-[9px] text-pastel-coral font-bold block">PROTEIN</span>
-            <span class="text-xs font-bold text-white">${nut.protein}g</span>
-          </div>
-          <div class="p-2 rounded-xl bg-dark-elevated">
-            <span class="text-[9px] text-pastel-mint font-bold block">CARBS</span>
-            <span class="text-xs font-bold text-white">${nut.carbs}g</span>
-          </div>
-          <div class="p-2 rounded-xl bg-dark-elevated">
-            <span class="text-[9px] text-pastel-butter font-bold block">FAT</span>
-            <span class="text-xs font-bold text-white">${nut.fat}g</span>
-          </div>
-        </div>
-
-        <p class="text-[10px] text-slate-400">Expand a section below and tap any nutrient bar to see contributing ingredients.</p>
-
-        ${renderCollapsibleSection('macros', 'Macronutrients', macroDefs.length, 'text-pastel-lavender', macroRowsHtml)}
-        ${renderCollapsibleSection('vitamins', 'Vitamins', vitDefs.length, 'text-pastel-sky', vitRowsHtml)}
-        ${renderCollapsibleSection('minerals', 'Minerals', minDefs.length, 'text-pastel-mint', minRowsHtml)}
-      `;
-    }
-
-    function toggleRecipeNutritionSection(secKey) {
-      const body = document.getElementById(`recipe-nut-sec-body-${secKey}`);
-      const label = document.getElementById(`recipe-nut-sec-label-${secKey}`);
-      const chev = document.getElementById(`recipe-nut-sec-chev-${secKey}`);
-      const btn = document.getElementById(`recipe-nut-sec-btn-${secKey}`);
-      if (!body) return;
-
-      const isCurrentlyHidden = body.classList.contains('hidden');
-      body.classList.toggle('hidden', !isCurrentlyHidden);
-      if (label) label.textContent = isCurrentlyHidden ? 'Collapse' : 'Expand';
-      if (chev) chev.style.transform = isCurrentlyHidden ? 'rotate(180deg)' : '';
-      if (btn) {
-        btn.classList.toggle('border-pastel-mint/50', isCurrentlyHidden);
-        btn.classList.toggle('border-dark-border', !isCurrentlyHidden);
+      if (typeof renderUnifiedNutritionPanel === 'function') {
+        renderUnifiedNutritionPanel(panel, {
+          panelId: 'recipe',
+          nutrition: nut,
+          serving: built.serving,
+          servingGrams: built.servingGrams,
+          metricUnit: 'g',
+          verifiedNutrients: verifiedMap,
+          contributorsByNutrient: contribData?.contributorsByNutrient || null,
+          showHeaderBar: true
+        });
       }
-      if (!isCurrentlyHidden && btn) {
-        btn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-    }
-
-    function toggleRecipeNutrientContributors(nutrientKey) {
-      const box = document.getElementById(`recipe-nutrient-contrib-${nutrientKey}`);
-      const rowEl = document.querySelector(`[data-recipe-nutrient-row="${nutrientKey}"]`);
-      if (!box) return;
-
-      const prevKey = window._activeRecipeInspectKey;
-      const isCurrentlyOpen = !box.classList.contains('hidden');
-
-      if (prevKey && prevKey !== nutrientKey) {
-        const prevBox = document.getElementById(`recipe-nutrient-contrib-${prevKey}`);
-        const prevRow = document.querySelector(`[data-recipe-nutrient-row="${prevKey}"]`);
-        if (prevBox) prevBox.classList.add('hidden');
-        if (prevRow) prevRow.classList.remove('ring-1', 'ring-pastel-mint/60');
-      }
-
-      if (isCurrentlyOpen) {
-        box.classList.add('hidden');
-        if (rowEl) rowEl.classList.remove('ring-1', 'ring-pastel-mint/60');
-        window._activeRecipeInspectKey = null;
-        return;
-      }
-
-      const contribs = window._activeRecipeContribData?.contributorsByNutrient?.[nutrientKey] || [];
-      if (contribs.length === 0) {
-        box.innerHTML = '<span class="text-slate-400 italic">No ingredient breakdown available for this nutrient yet.</span>';
-      } else {
-        box.innerHTML = `
-          <div class="text-[9.5px] font-bold text-pastel-mint uppercase tracking-wider pb-0.5 border-b border-dark-border/60">
-            Ingredient Contributors
-          </div>
-          ${contribs.map(c => `
-            <div class="space-y-0.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-slate-200 font-medium truncate">${c.ingredient}</span>
-                <span class="font-mono text-slate-300 shrink-0"><strong class="text-pastel-mint">${c.pct}%</strong> (${c.amount} ${c.unit})</span>
-              </div>
-              <div class="w-full bg-dark-elevated rounded-full h-1 overflow-hidden">
-                <div class="bg-pastel-mint/80 h-1 rounded-full" style="width: ${Math.min(100, c.pct)}%"></div>
-              </div>
-            </div>
-          `).join('')}
-        `;
-      }
-      box.classList.remove('hidden');
-      if (rowEl) rowEl.classList.add('ring-1', 'ring-pastel-mint/60');
-      window._activeRecipeInspectKey = nutrientKey;
     }
 
 function inspectRecipeDetails(idx) {
@@ -1628,8 +1486,6 @@ if (typeof window !== 'undefined') {
   window.sendRecipeToChoreographer = sendRecipeToChoreographer;
   window.logRecipeToNutrition = logRecipeToNutrition;
   window.renderRecipeInspectNutritionPanel = renderRecipeInspectNutritionPanel;
-  window.toggleRecipeNutritionSection = toggleRecipeNutritionSection;
-  window.toggleRecipeNutrientContributors = toggleRecipeNutrientContributors;
   window.inspectRecipeDetails = inspectRecipeDetails;
   window.closeRecipeInspectModal = closeRecipeInspectModal;
   window.viewRecipeDetails = viewRecipeDetails;

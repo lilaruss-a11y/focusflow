@@ -3087,185 +3087,46 @@
       const isVerified = Boolean(item.isVerified || (item.sourceBadge && item.sourceBadge.includes('✓')));
       const verifiedMap = item.verifiedNutrients || nut.verifiedNutrients || (isVerified ? { kcal: true, protein: true, carbs: true, fat: true, fiber: true, sugar: true, satFat: true, sodium: true } : {});
 
-      const kcalEl = document.getElementById('pantry-detail-kcal');
-      const protEl = document.getElementById('pantry-detail-protein');
-      const carbEl = document.getElementById('pantry-detail-carbs');
-      const fatEl = document.getElementById('pantry-detail-fat');
-      const fiberEl = document.getElementById('pantry-detail-fiber');
-      const sugarEl = document.getElementById('pantry-detail-sugar');
-      const satFatEl = document.getElementById('pantry-detail-sat-fat');
-      const sodiumEl = document.getElementById('pantry-detail-sodium');
-
       const scaledKcal = Math.round((nut.kcal || 0) * scale);
-      const scaledProt = ((nut.protein || 0) * scale).toFixed(1);
-      const scaledCarbs = ((nut.carbs || 0) * scale).toFixed(1);
-      const scaledFat = ((nut.fat || 0) * scale).toFixed(1);
-      const scaledFiber = ((nut.fiber || 0) * scale).toFixed(1);
-      const scaledSugar = ((nut.sugar || 0) * scale).toFixed(1);
-      const scaledSatFat = ((nut.satFat || 0) * scale).toFixed(1);
+      const scaledProt = parseFloat(((nut.protein || 0) * scale).toFixed(1));
+      const scaledCarbs = parseFloat(((nut.carbs || 0) * scale).toFixed(1));
+      const scaledFat = parseFloat(((nut.fat || 0) * scale).toFixed(1));
+      const scaledFiber = parseFloat(((nut.fiber || 0) * scale).toFixed(1));
+      const scaledSugar = parseFloat(((nut.sugar || 0) * scale).toFixed(1));
+      const scaledSatFat = parseFloat(((nut.satFat || 0) * scale).toFixed(1));
       const scaledSodium = Math.round((nut.sodium || 0) * scale);
       const scaledWater = Math.round((nut.water || item.water || 0) * scale);
 
-      const badgeFor = (key) => {
-        const v = Boolean(verifiedMap[key]);
-        return (typeof renderNutrientVerificationBadge === 'function')
-          ? renderNutrientVerificationBadge(v)
-          : (v ? '<span class="text-emerald-400 font-bold mr-0.5">✓</span>' : '<span class="text-amber-300 font-bold mr-0.5">~</span>');
-      };
-
-      if (kcalEl) kcalEl.innerHTML = `${badgeFor('kcal')}${scaledKcal}`;
-      if (protEl) protEl.innerHTML = `${badgeFor('protein')}${scaledProt}g`;
-      if (carbEl) carbEl.innerHTML = `${badgeFor('carbs')}${scaledCarbs}g`;
-      if (fatEl) fatEl.innerHTML = `${badgeFor('fat')}${scaledFat}g`;
-      if (fiberEl) fiberEl.innerHTML = `${badgeFor('fiber')}${scaledFiber}g`;
-      if (sugarEl) sugarEl.innerHTML = `${badgeFor('sugar')}${scaledSugar}g`;
-      if (satFatEl) satFatEl.innerHTML = `${badgeFor('satFat')}${scaledSatFat}g`;
-      if (sodiumEl) sodiumEl.innerHTML = `${badgeFor('sodium')}${scaledSodium}mg`;
-
-      renderPantryDetailMacroDonut({
-        kcal: scaledKcal,
-        protein: scaledProt,
-        carbs: scaledCarbs,
-        fat: scaledFat
+      const micros = nut.micros || {};
+      const scaledMicros = {};
+      Object.keys(micros).forEach(k => {
+        if (micros[k] != null && !isNaN(parseFloat(micros[k]))) {
+          scaledMicros[k] = parseFloat(micros[k]) * scale;
+        }
       });
 
-      // Render unified macro bars in the same bar format as micronutrients
-      const profile = state.userProfile || {};
-      const macroGrid = document.getElementById('pantry-macro-bars-grid');
-      if (macroGrid) {
-        const macroDefs = [
-          { key: 'kcal', name: 'Energy (Calories)', unit: 'kcal', dv: profile.dailyCaloriesTarget || 2130, val: scaledKcal },
-          { key: 'protein', name: 'Protein', unit: 'g', dv: profile.dailyProteinTarget || 135, val: parseFloat(scaledProt) },
-          { key: 'carbs', name: 'Total Carbohydrates', unit: 'g', dv: profile.dailyCarbsTarget || 240, val: parseFloat(scaledCarbs) },
-          { key: 'fat', name: 'Total Fat', unit: 'g', dv: profile.dailyFatTarget || 71, val: parseFloat(scaledFat) },
-          { key: 'fiber', name: 'Dietary Fiber', unit: 'g', dv: profile.dailyFiberTarget || 30, val: parseFloat(scaledFiber) },
-          { key: 'water', name: 'Water / Moisture', unit: 'ml', dv: profile.dailyWaterTargetMl || 2700, val: scaledWater },
-          { key: 'sugar', name: 'Total Sugars', unit: 'g', dv: 50, isUpperLimit: true, val: parseFloat(scaledSugar) },
-          { key: 'satFat', name: 'Saturated Fat', unit: 'g', dv: 20, isUpperLimit: true, val: parseFloat(scaledSatFat) },
-          { key: 'sodium', name: 'Sodium', unit: 'mg', dv: profile.dailySodiumTarget || 2300, isUpperLimit: true, val: scaledSodium }
-        ];
-        macroGrid.innerHTML = macroDefs.map(m => renderMicroBarRow(m.key, m, m.val, Boolean(verifiedMap[m.key]))).join('');
-      }
-
-      // Render all 13 vitamins and all 14 minerals scaled proportionally
-      const standards = (typeof window !== 'undefined' && window.DAILY_NUTRITION_STANDARDS) ? window.DAILY_NUTRITION_STANDARDS : (typeof DAILY_NUTRITION_STANDARDS !== 'undefined' ? DAILY_NUTRITION_STANDARDS : null);
-      const micros = nut.micros || {};
-      const vitGrid = document.getElementById('pantry-micro-vitamins-grid');
-      const minGrid = document.getElementById('pantry-micro-minerals-grid');
-      const topNutrientsList = document.getElementById('pantry-top-nutrients-list');
-
-      // Calculate Top 4 Nutritional Contributions by % Daily Value
-      if (topNutrientsList) {
-        const candidateNutrients = [];
-
-        // 1. Core macros with meaningful targets
-        if (scaledProt > 0) {
-          const dvP = profile.dailyProteinTarget || 135;
-          candidateNutrients.push({
-            name: 'Protein',
-            val: parseFloat(scaledProt),
-            unit: 'g',
-            dv: dvP,
-            pct: Math.round((parseFloat(scaledProt) / dvP) * 100),
-            icon: '🥩',
-            color: 'text-pastel-coral',
-            barColor: 'bg-pastel-coral',
-            isVerified: Boolean(verifiedMap.protein)
-          });
-        }
-        if (scaledFiber > 0) {
-          const dvFib = profile.dailyFiberTarget || 30;
-          candidateNutrients.push({
-            name: 'Dietary Fiber',
-            val: parseFloat(scaledFiber),
-            unit: 'g',
-            dv: dvFib,
-            pct: Math.round((parseFloat(scaledFiber) / dvFib) * 100),
-            icon: '🌾',
-            color: 'text-pastel-mint',
-            barColor: 'bg-emerald-400',
-            isVerified: Boolean(verifiedMap.fiber)
-          });
-        }
-
-        // 2. All vitamins & minerals
-        if (standards) {
-          Object.keys(standards).forEach(k => {
-            const rawVal = micros[k];
-            if (rawVal != null && rawVal > 0) {
-              const scaledVal = rawVal * scale;
-              const def = standards[k];
-              const pct = Math.round((scaledVal / def.dv) * 100);
-              const icon = def.type === 'vitamin' ? '☀️' : '⚡';
-              candidateNutrients.push({
-                name: def.name,
-                val: scaledVal >= 10 ? Math.round(scaledVal) : parseFloat(scaledVal.toFixed(1)),
-                unit: def.unit,
-                dv: def.dv,
-                pct: pct,
-                icon: icon,
-                color: def.color || 'text-pastel-sky',
-                barColor: def.barColor || 'bg-pastel-sky',
-                isVerified: Boolean(verifiedMap[k])
-              });
-            }
-          });
-        }
-
-        // Sort by highest % Daily Value first
-        candidateNutrients.sort((a, b) => b.pct - a.pct);
-        const top4 = candidateNutrients.slice(0, 4);
-
-        if (top4.length > 0) {
-          topNutrientsList.innerHTML = top4.map(n => {
-            const widthPct = Math.min(100, Math.max(8, n.pct));
-            const indicator = n.isVerified
-              ? ((typeof renderVerifiedShieldIcon === 'function') ? renderVerifiedShieldIcon() : '<span class="text-emerald-400 font-bold mr-0.5">✓</span>')
-              : ((typeof renderEstimatedTildeIcon === 'function') ? renderEstimatedTildeIcon() : '<span class="text-amber-300 font-bold mr-0.5">~</span>');
-
-            return `
-              <div class="p-2 rounded-xl bg-dark-elevated border border-dark-border/70 text-xs shadow-sm">
-                <div class="flex items-center justify-between mb-1">
-                  <div class="flex items-center gap-1.5 font-bold text-white min-w-0 truncate">
-                    <span class="text-xs shrink-0">${n.icon}</span>
-                    <span class="truncate">${n.name}</span>
-                    ${indicator}
-                  </div>
-                  <div class="flex items-center gap-1.5 font-mono shrink-0">
-                    <span class="text-white font-bold">${n.val} ${n.unit}</span>
-                    <span class="${n.color} font-extrabold text-[11px] bg-dark-base px-1.5 py-0.5 rounded-md border border-dark-border/50">
-                      ${n.pct}% DV
-                    </span>
-                  </div>
-                </div>
-                <div class="w-full bg-dark-base rounded-full h-1.5 overflow-hidden">
-                  <div class="${n.barColor} h-1.5 rounded-full transition-all duration-300" style="width: ${widthPct}%"></div>
-                </div>
-              </div>
-            `;
-          }).join('');
-        } else {
-          topNutrientsList.innerHTML = `
-            <div class="p-2.5 rounded-xl bg-dark-elevated/40 border border-dark-border/40 text-center text-[11px] text-slate-400">
-              No significant vitamins, minerals, or active fiber recorded for this item.
-            </div>
-          `;
-        }
-      }
-
-      if (standards) {
-        if (vitGrid) {
-          vitGrid.innerHTML = Object.keys(standards)
-            .filter(k => standards[k].type === 'vitamin')
-            .map(k => renderMicroBarRow(k, standards[k], micros[k] != null ? micros[k] * scale : null, Boolean(verifiedMap[k])))
-            .join('');
-        }
-        if (minGrid) {
-          minGrid.innerHTML = Object.keys(standards)
-            .filter(k => standards[k].type === 'mineral')
-            .map(k => renderMicroBarRow(k, standards[k], micros[k] != null ? micros[k] * scale : null, Boolean(verifiedMap[k])))
-            .join('');
-        }
+      const unifiedContainer = document.getElementById('pantry-unified-nutrition-panel');
+      if (unifiedContainer && typeof renderUnifiedNutritionPanel === 'function') {
+        renderUnifiedNutritionPanel(unifiedContainer, {
+          panelId: 'pantry',
+          nutrition: {
+            kcal: scaledKcal,
+            protein: scaledProt,
+            carbs: scaledCarbs,
+            fat: scaledFat,
+            fiber: scaledFiber,
+            sugar: scaledSugar,
+            satFat: scaledSatFat,
+            sodium: scaledSodium,
+            water: scaledWater,
+            micros: scaledMicros
+          },
+          serving: `${scale}x ${servingDesc}`,
+          servingGrams: viewGrams,
+          metricUnit,
+          verifiedNutrients: verifiedMap,
+          showHeaderBar: false
+        });
       }
     }
 
@@ -3277,52 +3138,6 @@
       body.classList.toggle('hidden', !isHidden);
       if (chevron) chevron.style.transform = isHidden ? 'rotate(180deg)' : '';
       if (window.lucide) lucide.createIcons();
-    }
-
-    function togglePantryFullNutritionBreakdown() {
-      const panel = document.getElementById('pantry-full-nutrition-panel');
-      const text = document.getElementById('text-toggle-pantry-full-nutrition');
-      const icon = document.getElementById('icon-toggle-pantry-full-nutrition');
-      if (!panel) return;
-
-      const isHidden = panel.classList.contains('hidden');
-      if (isHidden) {
-        panel.classList.remove('hidden');
-        if (text) text.textContent = 'Collapse to Top 4 Highlights';
-        if (icon) icon.setAttribute('data-lucide', 'chevron-up');
-      } else {
-        panel.classList.add('hidden');
-        if (text) text.textContent = 'View Full Nutrition Breakdown';
-        if (icon) icon.setAttribute('data-lucide', 'chevron-down');
-      }
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function switchPantryMicroTab(tab) {
-      const vitTab = document.getElementById('tab-pantry-micro-vitamins');
-      const minTab = document.getElementById('tab-pantry-micro-minerals');
-      const vitGrid = document.getElementById('pantry-micro-vitamins-grid');
-      const minGrid = document.getElementById('pantry-micro-minerals-grid');
-
-      if (tab === 'minerals') {
-        if (minGrid) minGrid.classList.remove('hidden');
-        if (vitGrid) vitGrid.classList.add('hidden');
-        if (minTab) {
-          minTab.className = "px-2 py-0.5 rounded-md bg-pastel-mint text-dark-base font-bold transition";
-        }
-        if (vitTab) {
-          vitTab.className = "px-2 py-0.5 rounded-md text-slate-400 hover:text-white transition";
-        }
-      } else {
-        if (vitGrid) vitGrid.classList.remove('hidden');
-        if (minGrid) minGrid.classList.add('hidden');
-        if (vitTab) {
-          vitTab.className = "px-2 py-0.5 rounded-md bg-pastel-sky text-dark-base font-bold transition";
-        }
-        if (minTab) {
-          minTab.className = "px-2 py-0.5 rounded-md text-slate-400 hover:text-white transition";
-        }
-      }
     }
 
     function openManualNutritionModalForActivePantryItem(options = {}) {

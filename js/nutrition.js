@@ -897,38 +897,413 @@
     // All 13 Essential Vitamins & All 14 Essential Minerals
     // ==============================================
     const DAILY_NUTRITION_STANDARDS = {
-      // 13 Essential Vitamins + Essential Choline
-      vitA: { name: 'Vitamin A', unit: 'mcg', dv: 900, type: 'vitamin', color: 'text-amber-300', barColor: 'bg-amber-400' },
-      vitC: { name: 'Vitamin C', unit: 'mg', dv: 90, type: 'vitamin', color: 'text-pastel-butter', barColor: 'bg-amber-300' },
-      vitD: { name: 'Vitamin D', unit: 'mcg', dv: 20, type: 'vitamin', color: 'text-yellow-300', barColor: 'bg-yellow-400' },
-      vitE: { name: 'Vitamin E', unit: 'mg', dv: 15, type: 'vitamin', color: 'text-pastel-mint', barColor: 'bg-emerald-400' },
-      vitK: { name: 'Vitamin K', unit: 'mcg', dv: 120, type: 'vitamin', color: 'text-emerald-300', barColor: 'bg-emerald-500' },
-      vitB1: { name: 'Thiamin (B1)', unit: 'mg', dv: 1.2, type: 'vitamin', color: 'text-pastel-sky', barColor: 'bg-sky-400' },
-      vitB2: { name: 'Riboflavin (B2)', unit: 'mg', dv: 1.3, type: 'vitamin', color: 'text-pastel-sky', barColor: 'bg-sky-400' },
-      vitB3: { name: 'Niacin (B3)', unit: 'mg', dv: 16, type: 'vitamin', color: 'text-pastel-sky', barColor: 'bg-sky-400' },
-      vitB5: { name: 'Pantothenic Acid (B5)', unit: 'mg', dv: 5, type: 'vitamin', color: 'text-pastel-sky', barColor: 'bg-sky-400' },
-      vitB6: { name: 'Vitamin B6', unit: 'mg', dv: 1.7, type: 'vitamin', color: 'text-pastel-sky', barColor: 'bg-sky-400' },
-      vitB7: { name: 'Biotin (B7)', unit: 'mcg', dv: 30, type: 'vitamin', color: 'text-pastel-lavender', barColor: 'bg-purple-400' },
-      vitB9: { name: 'Folate (B9)', unit: 'mcg', dv: 400, type: 'vitamin', color: 'text-pastel-mint', barColor: 'bg-teal-400' },
-      vitB12: { name: 'Vitamin B12', unit: 'mcg', dv: 2.4, type: 'vitamin', color: 'text-rose-300', barColor: 'bg-rose-400' },
-      choline: { name: 'Choline', unit: 'mg', dv: 550, type: 'vitamin', color: 'text-pastel-peach', barColor: 'bg-orange-400' },
+      // 13 Essential Vitamins + Essential Choline (NIH / IOM RDA/AI + UL)
+      vitA: { name: 'Vitamin A', unit: 'mcg', dv: 900, ul: 3000, type: 'vitamin', color: 'text-amber-300', barColor: 'bg-amber-400' },
+      vitC: { name: 'Vitamin C', unit: 'mg', dv: 90, ul: 2000, type: 'vitamin', color: 'text-pastel-butter', barColor: 'bg-amber-300' },
+      vitD: { name: 'Vitamin D', unit: 'mcg', dv: 20, ul: 100, type: 'vitamin', color: 'text-yellow-300', barColor: 'bg-yellow-400' },
+      vitE: { name: 'Vitamin E', unit: 'mg', dv: 15, ul: 1000, type: 'vitamin', color: 'text-pastel-mint', barColor: 'bg-emerald-400' },
+      vitK: { name: 'Vitamin K', unit: 'mcg', dv: 120, ul: null, type: 'vitamin', color: 'text-emerald-300', barColor: 'bg-emerald-500' },
+      vitB1: { name: 'Thiamin (B1)', unit: 'mg', dv: 1.2, ul: null, type: 'vitamin', color: 'text-pastel-sky', barColor: 'bg-sky-400' },
+      vitB2: { name: 'Riboflavin (B2)', unit: 'mg', dv: 1.3, ul: null, type: 'vitamin', color: 'text-pastel-sky', barColor: 'bg-sky-400' },
+      vitB3: { name: 'Niacin (B3)', unit: 'mg', dv: 16, ul: 35, ulNote: 'Supplemental UL', type: 'vitamin', color: 'text-pastel-sky', barColor: 'bg-sky-400' },
+      vitB5: { name: 'Pantothenic Acid (B5)', unit: 'mg', dv: 5, ul: null, type: 'vitamin', color: 'text-pastel-sky', barColor: 'bg-sky-400' },
+      vitB6: { name: 'Vitamin B6', unit: 'mg', dv: 1.7, ul: 100, type: 'vitamin', color: 'text-pastel-sky', barColor: 'bg-sky-400' },
+      vitB7: { name: 'Biotin (B7)', unit: 'mcg', dv: 30, ul: null, type: 'vitamin', color: 'text-pastel-lavender', barColor: 'bg-purple-400' },
+      vitB9: { name: 'Folate (B9)', unit: 'mcg', dv: 400, ul: 1000, ulNote: 'Synthetic UL', type: 'vitamin', color: 'text-pastel-mint', barColor: 'bg-teal-400' },
+      vitB12: { name: 'Vitamin B12', unit: 'mcg', dv: 2.4, ul: null, type: 'vitamin', color: 'text-rose-300', barColor: 'bg-rose-400' },
+      choline: { name: 'Choline', unit: 'mg', dv: 550, ul: 3500, type: 'vitamin', color: 'text-pastel-peach', barColor: 'bg-orange-400' },
 
-      // 14 Essential Minerals & Electrolytes
-      potassium: { name: 'Potassium', unit: 'mg', dv: 3400, type: 'mineral', color: 'text-pastel-sky', barColor: 'bg-cyan-400' },
-      calcium: { name: 'Calcium', unit: 'mg', dv: 1000, type: 'mineral', color: 'text-slate-100', barColor: 'bg-slate-300' },
-      iron: { name: 'Iron', unit: 'mg', dv: 18, type: 'mineral', color: 'text-rose-400', barColor: 'bg-rose-500' },
-      magnesium: { name: 'Magnesium', unit: 'mg', dv: 420, type: 'mineral', color: 'text-pastel-mint', barColor: 'bg-emerald-400' },
-      zinc: { name: 'Zinc', unit: 'mg', dv: 11, type: 'mineral', color: 'text-pastel-lavender', barColor: 'bg-indigo-400' },
-      phosphorus: { name: 'Phosphorus', unit: 'mg', dv: 1250, type: 'mineral', color: 'text-amber-200', barColor: 'bg-amber-400' },
-      chloride: { name: 'Chloride', unit: 'mg', dv: 2300, type: 'mineral', color: 'text-sky-300', barColor: 'bg-blue-400' },
-      sulfur: { name: 'Sulfur', unit: 'mg', dv: 800, type: 'mineral', color: 'text-yellow-200', barColor: 'bg-yellow-500' },
-      copper: { name: 'Copper', unit: 'mg', dv: 0.9, type: 'mineral', color: 'text-orange-300', barColor: 'bg-amber-600' },
-      manganese: { name: 'Manganese', unit: 'mg', dv: 2.3, type: 'mineral', color: 'text-purple-300', barColor: 'bg-purple-500' },
-      selenium: { name: 'Selenium', unit: 'mcg', dv: 55, type: 'mineral', color: 'text-pink-300', barColor: 'bg-pink-400' },
-      iodine: { name: 'Iodine', unit: 'mcg', dv: 150, type: 'mineral', color: 'text-indigo-300', barColor: 'bg-indigo-500' },
-      chromium: { name: 'Chromium', unit: 'mcg', dv: 35, type: 'mineral', color: 'text-blue-300', barColor: 'bg-blue-500' },
-      molybdenum: { name: 'Molybdenum', unit: 'mcg', dv: 45, type: 'mineral', color: 'text-teal-300', barColor: 'bg-teal-500' }
+      // 14 Essential Minerals & Electrolytes (NIH / IOM RDA/AI + UL)
+      potassium: { name: 'Potassium', unit: 'mg', dv: 3400, ul: null, type: 'mineral', color: 'text-pastel-sky', barColor: 'bg-cyan-400' },
+      calcium: { name: 'Calcium', unit: 'mg', dv: 1000, ul: 2500, type: 'mineral', color: 'text-slate-100', barColor: 'bg-slate-300' },
+      iron: { name: 'Iron', unit: 'mg', dv: 18, ul: 45, type: 'mineral', color: 'text-rose-400', barColor: 'bg-rose-500' },
+      magnesium: { name: 'Magnesium', unit: 'mg', dv: 420, ul: 350, ulNote: 'Supplemental UL', type: 'mineral', color: 'text-pastel-mint', barColor: 'bg-emerald-400' },
+      zinc: { name: 'Zinc', unit: 'mg', dv: 11, ul: 40, type: 'mineral', color: 'text-pastel-lavender', barColor: 'bg-indigo-400' },
+      phosphorus: { name: 'Phosphorus', unit: 'mg', dv: 1250, ul: 4000, type: 'mineral', color: 'text-amber-200', barColor: 'bg-amber-400' },
+      chloride: { name: 'Chloride', unit: 'mg', dv: 2300, ul: 3600, type: 'mineral', color: 'text-sky-300', barColor: 'bg-blue-400' },
+      sulfur: { name: 'Sulfur', unit: 'mg', dv: 800, ul: null, type: 'mineral', color: 'text-yellow-200', barColor: 'bg-yellow-500' },
+      copper: { name: 'Copper', unit: 'mg', dv: 0.9, ul: 10, type: 'mineral', color: 'text-orange-300', barColor: 'bg-amber-600' },
+      manganese: { name: 'Manganese', unit: 'mg', dv: 2.3, ul: 11, type: 'mineral', color: 'text-purple-300', barColor: 'bg-purple-500' },
+      selenium: { name: 'Selenium', unit: 'mcg', dv: 55, ul: 400, type: 'mineral', color: 'text-pink-300', barColor: 'bg-pink-400' },
+      iodine: { name: 'Iodine', unit: 'mcg', dv: 150, ul: 1100, type: 'mineral', color: 'text-indigo-300', barColor: 'bg-indigo-500' },
+      chromium: { name: 'Chromium', unit: 'mcg', dv: 35, ul: null, type: 'mineral', color: 'text-blue-300', barColor: 'bg-blue-500' },
+      molybdenum: { name: 'Molybdenum', unit: 'mcg', dv: 45, ul: 2000, type: 'mineral', color: 'text-teal-300', barColor: 'bg-teal-500' }
     };
+
+    // ==============================================
+    // UNIFIED NUTRITION PANEL (SHARED BY PANTRY, RECIPES/MEAL PLAN & FOOD LOG)
+    // ==============================================
+    window._unifiedNutritionState = window._unifiedNutritionState || {};
+
+    function _formatNutAmt(val) {
+      const n = parseFloat(val);
+      if (isNaN(n) || n === 0) return '0';
+      return n >= 10 ? String(Math.round(n)) : String(parseFloat(n.toFixed(2)));
+    }
+
+    function renderUnifiedNutritionPanel(containerEl, config = {}) {
+      if (!containerEl) return;
+      const panelId = config.panelId || 'default';
+      const nut = config.nutrition || {};
+      const serving = config.serving || nut.serving || '1 serving';
+      const servingGrams = config.servingGrams || nut.servingGrams || 100;
+      const metricUnit = config.metricUnit || 'g';
+      const verifiedMap = config.verifiedNutrients || nut.verifiedNutrients || {};
+      const contributorsByNutrient = config.contributorsByNutrient || null;
+      const showHeaderBar = config.showHeaderBar !== false;
+
+      const profile = (window.state && window.state.userProfile) || {};
+      const standards = (typeof DAILY_NUTRITION_STANDARDS !== 'undefined') ? DAILY_NUTRITION_STANDARDS : (window.DAILY_NUTRITION_STANDARDS || {});
+
+      const kcalVal = Math.round(parseFloat(nut.kcal) || 0);
+      const pG = parseFloat(nut.protein) || 0;
+      const cG = parseFloat(nut.carbs) || 0;
+      const fG = parseFloat(nut.fat) || 0;
+      const fibG = parseFloat(nut.fiber) || 0;
+      const sugG = parseFloat(nut.sugar) || 0;
+      const satG = parseFloat(nut.satFat) || 0;
+      const sodMg = Math.round(parseFloat(nut.sodium) || 0);
+      const waterMl = Math.round(parseFloat(nut.water) || 0);
+      const micros = nut.micros || {};
+      const potMg = Math.round(parseFloat(micros.potassium ?? nut.potassium) || 0);
+      const omega3G = parseFloat(micros.omega3 ?? nut.omega3) || 0;
+      const netCarbsG = Math.max(0, cG - fibG);
+
+      const macroDefs = [
+        { key: 'kcal', name: 'Energy (Calories)', unit: 'kcal', dv: profile.dailyCaloriesTarget || 2130, ul: null, val: kcalVal },
+        { key: 'protein', name: 'Protein', unit: 'g', dv: profile.dailyProteinTarget || 135, ul: null, val: pG },
+        { key: 'carbs', name: 'Total Carbohydrates', unit: 'g', dv: profile.dailyCarbsTarget || 240, ul: null, val: cG },
+        { key: 'fat', name: 'Total Fat', unit: 'g', dv: profile.dailyFatTarget || 71, ul: null, val: fG },
+        { key: 'fiber', name: 'Dietary Fiber', unit: 'g', dv: profile.dailyFiberTarget || 30, ul: null, val: fibG },
+        { key: 'water', name: 'Water / Moisture', unit: 'ml', dv: profile.dailyWaterTargetMl || 2700, ul: null, val: waterMl },
+        { key: 'sugar', name: 'Total Sugars', unit: 'g', dv: 50, ul: 50, isUpperLimit: true, val: sugG },
+        { key: 'satFat', name: 'Saturated Fat', unit: 'g', dv: 20, ul: 20, isUpperLimit: true, val: satG },
+        { key: 'sodium', name: 'Sodium', unit: 'mg', dv: profile.dailySodiumTarget || 2300, ul: profile.dailySodiumTarget || 2300, isUpperLimit: true, val: sodMg }
+      ];
+
+      const vitDefs = Object.keys(standards)
+        .filter(k => standards[k].type === 'vitamin')
+        .map(k => ({ key: k, ...standards[k], val: micros[k] != null ? parseFloat(micros[k]) : null }));
+      const minDefs = Object.keys(standards)
+        .filter(k => standards[k].type === 'mineral')
+        .map(k => ({ key: k, ...standards[k], val: micros[k] != null ? parseFloat(micros[k]) : null }));
+
+      const defsByKey = {};
+      [...macroDefs, ...vitDefs, ...minDefs].forEach(d => { defsByKey[d.key] = d; });
+
+      window._unifiedNutritionState[panelId] = {
+        defsByKey,
+        contributorsByNutrient,
+        activeNutrientKey: null
+      };
+
+      // Donut math
+      const pKcal = pG * 4;
+      const cKcal = cG * 4;
+      const fKcal = fG * 9;
+      const macroSum = pKcal + cKcal + fKcal;
+      const pPct = macroSum > 0 ? Math.round((pKcal / macroSum) * 100) : 0;
+      const cPct = macroSum > 0 ? Math.round((cKcal / macroSum) * 100) : 0;
+      const fPct = macroSum > 0 ? Math.max(0, 100 - pPct - cPct) : 0;
+      const r = 26;
+      const circ = 2 * Math.PI * r;
+      const pDash = (pPct / 100) * circ;
+      const cDash = (cPct / 100) * circ;
+      const fDash = (fPct / 100) * circ;
+
+      const donutHtml = macroSum > 0 ? `
+        <div class="flex items-center gap-3 bg-dark-elevated/70 p-2.5 rounded-2xl border border-dark-border/60 w-full justify-around shadow-sm">
+          <div class="relative w-16 h-16 flex items-center justify-center shrink-0">
+            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 70 70">
+              <circle cx="35" cy="35" r="${r}" fill="none" stroke="#1e293b" stroke-width="7" />
+              <circle cx="35" cy="35" r="${r}" fill="none" stroke="#fca5a5" stroke-width="7" stroke-dasharray="${pDash} ${circ - pDash}" stroke-dashoffset="0" />
+              <circle cx="35" cy="35" r="${r}" fill="none" stroke="#6ee7b7" stroke-width="7" stroke-dasharray="${cDash} ${circ - cDash}" stroke-dashoffset="${-pDash}" />
+              <circle cx="35" cy="35" r="${r}" fill="none" stroke="#fde047" stroke-width="7" stroke-dasharray="${fDash} ${circ - fDash}" stroke-dashoffset="${-(pDash + cDash)}" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
+              <span class="text-[11px] font-black text-pastel-lavender font-mono leading-none">${kcalVal}</span>
+              <span class="text-[7px] text-slate-400 font-mono">kcal</span>
+            </div>
+          </div>
+          <div class="space-y-0.5 text-[10px] font-mono">
+            <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-pastel-coral"></span><span class="text-slate-300">Protein:</span><strong class="text-pastel-coral">${pPct}%</strong><span class="text-slate-400">(${_formatNutAmt(pG)}g)</span></div>
+            <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-pastel-mint"></span><span class="text-slate-300">Net Carbs:</span><strong class="text-pastel-mint">${cPct}%</strong><span class="text-slate-400">(${_formatNutAmt(netCarbsG)}g)</span></div>
+            <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-pastel-butter"></span><span class="text-slate-300">Fat:</span><strong class="text-pastel-butter">${fPct}%</strong><span class="text-slate-400">(${_formatNutAmt(fG)}g)</span></div>
+          </div>
+        </div>
+      ` : '';
+
+      const renderBarHtml = (def) => {
+        const isVerified = Boolean(verifiedMap[def.key]);
+        const barInner = (typeof window.renderMicroBarRow === 'function')
+          ? window.renderMicroBarRow(def.key, def, def.val, isVerified)
+          : `<div class="p-1.5 rounded-xl bg-dark-elevated/70 border border-dark-border/40 text-[10px] flex justify-between"><span>${def.name}</span><span>${def.val ?? '—'} ${def.unit}</span></div>`;
+        return `
+          <div id="unified-nut-row-${panelId}-${def.key}" onclick="toggleUnifiedNutrientDetail('${panelId}', '${def.key}')" class="cursor-pointer hover:ring-1 hover:ring-pastel-mint/50 rounded-xl transition">
+            ${barInner}
+            <div id="unified-nut-detail-${panelId}-${def.key}" class="hidden mt-1.5 mx-1 mb-1 p-2.5 rounded-xl bg-dark-base/95 border border-dark-border space-y-2 text-[10.5px]"></div>
+          </div>
+        `;
+      };
+
+      const renderCollapsibleSection = (secKey, title, count, accentClass, defs) => `
+        <div data-unified-nut-sec="${panelId}-${secKey}" class="space-y-1.5 pt-1 border-t border-dark-border/50">
+          <button type="button" onclick="toggleUnifiedNutritionSection('${panelId}', '${secKey}')" id="unified-sec-btn-${panelId}-${secKey}" class="sticky top-0 z-20 w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-dark-elevated/95 backdrop-blur-md border border-dark-border hover:border-pastel-mint/50 text-left shadow-sm transition">
+            <span class="text-[10.5px] font-bold ${accentClass} uppercase tracking-wider truncate">${title} (${count})</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-dark-base border border-dark-border text-[10px] font-semibold text-slate-200 shrink-0">
+              <span id="unified-sec-label-${panelId}-${secKey}">Expand</span>
+              <i data-lucide="chevron-down" id="unified-sec-chev-${panelId}-${secKey}" class="w-3 h-3 transition-transform"></i>
+            </span>
+          </button>
+          <div id="unified-sec-body-${panelId}-${secKey}" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-0.5">
+            ${defs.map(renderBarHtml).join('')}
+          </div>
+        </div>
+      `;
+
+      const headerBarHtml = showHeaderBar ? `
+        <div class="flex items-center justify-between flex-wrap gap-1 border-b border-dark-border/60 pb-2">
+          <span class="font-bold text-white text-xs flex items-center gap-1.5">
+            <i data-lucide="pie-chart" class="w-3.5 h-3.5 text-pastel-lavender"></i>
+            Nutritional Profile
+          </span>
+          <span class="text-[10.5px] font-mono text-pastel-sky font-bold">1 serving = ${serving} (${servingGrams} ${metricUnit})</span>
+        </div>
+      ` : '';
+
+      containerEl.innerHTML = `
+        <div class="space-y-2.5 text-xs">
+          ${headerBarHtml}
+          ${donutHtml}
+
+          <!-- Watch Out vs Healthy Boosters Header Summary -->
+          <div class="space-y-1.5" ontouchstart="this.dataset.tx = event.touches[0].clientX" ontouchend="const dx = event.changedTouches[0].clientX - (parseFloat(this.dataset.tx)||0); if (dx < -35) switchUnifiedNutritionSummaryPage('${panelId}', 1); else if (dx > 35) switchUnifiedNutritionSummaryPage('${panelId}', 0);">
+            <div class="flex items-center justify-between gap-2 px-0.5">
+              <span id="unified-nut-page-title-${panelId}" class="text-[10px] font-bold text-pastel-peach uppercase tracking-wider">Watch Out</span>
+              <div class="flex items-center gap-1">
+                <button type="button" id="unified-btn-watchout-${panelId}" onclick="switchUnifiedNutritionSummaryPage('${panelId}', 0)" class="px-2 py-0.5 rounded-lg bg-pastel-peach/20 border border-pastel-peach/40 text-pastel-peach font-bold text-[10px] transition">Watch Out</button>
+                <button type="button" id="unified-btn-boosters-${panelId}" onclick="switchUnifiedNutritionSummaryPage('${panelId}', 1)" class="px-2 py-0.5 rounded-lg bg-dark-elevated border border-dark-border text-slate-400 hover:text-white font-semibold text-[10px] transition">Healthy Boosters</button>
+              </div>
+            </div>
+
+            <div id="unified-nut-page-0-${panelId}" class="grid grid-cols-4 gap-1.5 text-center font-mono text-[10px]">
+              <div class="p-1.5 rounded-xl bg-dark-elevated/80 border border-pastel-butter/30">
+                <span class="text-slate-400 block text-[9px] font-sans font-semibold">Sugars</span>
+                <span class="font-bold text-pastel-butter text-xs">${_formatNutAmt(sugG)}g</span>
+              </div>
+              <div class="p-1.5 rounded-xl bg-dark-elevated/80 border border-pastel-peach/30">
+                <span class="text-slate-400 block text-[9px] font-sans font-semibold">Sat Fat</span>
+                <span class="font-bold text-pastel-peach text-xs">${_formatNutAmt(satG)}g</span>
+              </div>
+              <div class="p-1.5 rounded-xl bg-dark-elevated/80 border border-pastel-coral/30">
+                <span class="text-slate-400 block text-[9px] font-sans font-semibold">Sodium</span>
+                <span class="font-bold text-slate-200 text-xs">${sodMg}mg</span>
+              </div>
+              <div class="p-1.5 rounded-xl bg-dark-elevated/80 border border-dark-border/60">
+                <span class="text-slate-400 block text-[9px] font-sans font-semibold">Net Carb</span>
+                <span class="font-bold text-pastel-lavender text-xs">${_formatNutAmt(netCarbsG)}g</span>
+              </div>
+            </div>
+
+            <div id="unified-nut-page-1-${panelId}" class="hidden grid grid-cols-4 gap-1.5 text-center font-mono text-[10px]">
+              <div class="p-1.5 rounded-xl bg-dark-elevated/80 border border-pastel-mint/30">
+                <span class="text-slate-400 block text-[9px] font-sans font-semibold">Fiber</span>
+                <span class="font-bold text-pastel-mint text-xs">${_formatNutAmt(fibG)}g</span>
+              </div>
+              <div class="p-1.5 rounded-xl bg-dark-elevated/80 border border-pastel-sky/30">
+                <span class="text-slate-400 block text-[9px] font-sans font-semibold">Omega-3</span>
+                <span class="font-bold text-pastel-sky text-xs">${_formatNutAmt(omega3G)}g</span>
+              </div>
+              <div class="p-1.5 rounded-xl bg-dark-elevated/80 border border-pastel-mint/30">
+                <span class="text-slate-400 block text-[9px] font-sans font-semibold">Potassium</span>
+                <span class="font-bold text-pastel-mint text-xs">${potMg}mg</span>
+              </div>
+              <div class="p-1.5 rounded-xl bg-dark-elevated/80 border border-pastel-sky/30">
+                <span class="text-slate-400 block text-[9px] font-sans font-semibold">Protein</span>
+                <span class="font-bold text-pastel-sky text-xs">${_formatNutAmt(pG)}g</span>
+              </div>
+            </div>
+          </div>
+
+          <p class="text-[10px] text-slate-400">Expand any section and tap a nutrient bar for RDA, Upper Limit &amp; sources.</p>
+
+          ${renderCollapsibleSection('macros', 'Macronutrients', macroDefs.length, 'text-pastel-lavender', macroDefs)}
+          ${renderCollapsibleSection('vitamins', 'Vitamins', vitDefs.length, 'text-pastel-sky', vitDefs)}
+          ${renderCollapsibleSection('minerals', 'Minerals', minDefs.length, 'text-pastel-mint', minDefs)}
+        </div>
+      `;
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function switchUnifiedNutritionSummaryPage(panelId, pageIdx) {
+      const p0 = document.getElementById(`unified-nut-page-0-${panelId}`);
+      const p1 = document.getElementById(`unified-nut-page-1-${panelId}`);
+      const title = document.getElementById(`unified-nut-page-title-${panelId}`);
+      const b0 = document.getElementById(`unified-btn-watchout-${panelId}`);
+      const b1 = document.getElementById(`unified-btn-boosters-${panelId}`);
+      if (!p0 || !p1) return;
+
+      const isBoosters = pageIdx === 1;
+      p0.classList.toggle('hidden', isBoosters);
+      p1.classList.toggle('hidden', !isBoosters);
+      if (title) {
+        title.textContent = isBoosters ? 'Healthy Boosters' : 'Watch Out';
+        title.className = `text-[10px] font-bold uppercase tracking-wider ${isBoosters ? 'text-pastel-mint' : 'text-pastel-peach'}`;
+      }
+      if (b0) {
+        b0.className = !isBoosters
+          ? 'px-2 py-0.5 rounded-lg bg-pastel-peach/20 border border-pastel-peach/40 text-pastel-peach font-bold text-[10px] transition'
+          : 'px-2 py-0.5 rounded-lg bg-dark-elevated border border-dark-border text-slate-400 hover:text-white font-semibold text-[10px] transition';
+      }
+      if (b1) {
+        b1.className = isBoosters
+          ? 'px-2 py-0.5 rounded-lg bg-pastel-mint/20 border border-pastel-mint/40 text-pastel-mint font-bold text-[10px] transition'
+          : 'px-2 py-0.5 rounded-lg bg-dark-elevated border border-dark-border text-slate-400 hover:text-white font-semibold text-[10px] transition';
+      }
+    }
+
+    function toggleUnifiedNutritionSection(panelId, secKey) {
+      const body = document.getElementById(`unified-sec-body-${panelId}-${secKey}`);
+      const label = document.getElementById(`unified-sec-label-${panelId}-${secKey}`);
+      const chev = document.getElementById(`unified-sec-chev-${panelId}-${secKey}`);
+      const btn = document.getElementById(`unified-sec-btn-${panelId}-${secKey}`);
+      if (!body) return;
+
+      const opening = body.classList.contains('hidden');
+      body.classList.toggle('hidden', !opening);
+      if (label) label.textContent = opening ? 'Collapse' : 'Expand';
+      if (chev) chev.style.transform = opening ? 'rotate(180deg)' : '';
+      if (btn) {
+        btn.classList.toggle('border-pastel-mint/50', opening);
+        btn.classList.toggle('border-dark-border', !opening);
+      }
+      if (!opening && btn) {
+        btn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function toggleUnifiedNutrientDetail(panelId, nutrientKey) {
+      const st = window._unifiedNutritionState && window._unifiedNutritionState[panelId];
+      const box = document.getElementById(`unified-nut-detail-${panelId}-${nutrientKey}`);
+      const row = document.getElementById(`unified-nut-row-${panelId}-${nutrientKey}`);
+      if (!st || !box) return;
+
+      const prevKey = st.activeNutrientKey;
+      const isCurrentlyOpen = !box.classList.contains('hidden');
+
+      if (prevKey && prevKey !== nutrientKey) {
+        const prevBox = document.getElementById(`unified-nut-detail-${panelId}-${prevKey}`);
+        const prevRow = document.getElementById(`unified-nut-row-${panelId}-${prevKey}`);
+        if (prevBox) prevBox.classList.add('hidden');
+        if (prevRow) prevRow.classList.remove('ring-1', 'ring-pastel-mint/60');
+      }
+
+      if (isCurrentlyOpen) {
+        box.classList.add('hidden');
+        if (row) row.classList.remove('ring-1', 'ring-pastel-mint/60');
+        st.activeNutrientKey = null;
+        return;
+      }
+
+      const def = st.defsByKey[nutrientKey];
+      if (!def) return;
+
+      const hasVal = def.val !== null && def.val !== undefined && !isNaN(parseFloat(def.val));
+      const numVal = hasVal ? parseFloat(def.val) : 0;
+      const rda = def.dv || 0;
+      const ul = def.ul != null ? parseFloat(def.ul) : null;
+      const rdaPct = rda > 0 ? Math.round((numVal / rda) * 100) : 0;
+      const ulPct = (ul != null && ul > 0) ? Math.round((numVal / ul) * 100) : null;
+
+      // Range bar position relative to UL (if UL > RDA) or RDA
+      let scaleBarHtml = '';
+      if (ul != null && ul > 0) {
+        const maxScale = Math.max(ul, numVal);
+        const valPos = Math.min(100, Math.round((numVal / maxScale) * 100));
+        const rdaPos = (!def.isUpperLimit && rda > 0 && rda <= maxScale) ? Math.round((rda / maxScale) * 100) : null;
+        const barCol = numVal > ul ? 'bg-rose-400' : (def.isUpperLimit && numVal >= ul * 0.8 ? 'bg-amber-400' : 'bg-pastel-mint');
+        scaleBarHtml = `
+          <div class="space-y-1 pt-0.5">
+            <div class="relative w-full h-2 bg-dark-elevated rounded-full overflow-hidden border border-dark-border/60">
+              <div class="${barCol} h-full rounded-full transition-all" style="width: ${valPos}%"></div>
+              ${rdaPos != null ? `<div class="absolute top-0 bottom-0 w-0.5 bg-pastel-sky/90" style="left: ${rdaPos}%" title="RDA"></div>` : ''}
+            </div>
+            <div class="flex items-center justify-between text-[9px] font-mono text-slate-400">
+              <span>0 ${def.unit}</span>
+              ${!def.isUpperLimit && rda > 0 ? `<span class="text-pastel-sky">RDA: ${_formatNutAmt(rda)} ${def.unit}</span>` : ''}
+              <span class="text-pastel-peach">UL: ${_formatNutAmt(ul)} ${def.unit}</span>
+            </div>
+          </div>
+        `;
+      } else if (rda > 0) {
+        const valPos = Math.min(100, rdaPct);
+        scaleBarHtml = `
+          <div class="space-y-1 pt-0.5">
+            <div class="w-full h-2 bg-dark-elevated rounded-full overflow-hidden border border-dark-border/60">
+              <div class="bg-pastel-sky h-full rounded-full transition-all" style="width: ${valPos}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[9px] font-mono text-slate-400">
+              <span>0 ${def.unit}</span>
+              <span class="text-pastel-sky">RDA: ${_formatNutAmt(rda)} ${def.unit}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      const rdaLabel = def.isUpperLimit ? 'Daily Limit' : 'RDA / Target';
+      const ulText = (ul != null && ul > 0)
+        ? `<strong class="text-pastel-peach">${_formatNutAmt(ul)} ${def.unit}</strong> <span class="text-slate-400">(${ulPct}% used${def.ulNote ? ` • ${def.ulNote}` : ''})</span>`
+        : `<span class="text-slate-400">No established UL</span>`;
+
+      const contribs = st.contributorsByNutrient?.[nutrientKey] || [];
+      const contribHtml = contribs.length > 0 ? `
+        <div class="pt-1.5 border-t border-dark-border/60 space-y-1">
+          <span class="text-[9.5px] font-bold text-pastel-mint uppercase tracking-wider block">Ingredient Contributors</span>
+          ${contribs.map(c => `
+            <div class="space-y-0.5">
+              <div class="flex items-center justify-between gap-2 text-[10px]">
+                <span class="text-slate-200 font-medium truncate">${c.ingredient}</span>
+                <span class="font-mono text-slate-300 shrink-0"><strong class="text-pastel-mint">${c.pct}%</strong> (${c.amount} ${c.unit})</span>
+              </div>
+              <div class="w-full bg-dark-elevated rounded-full h-1 overflow-hidden">
+                <div class="bg-pastel-mint/80 h-1 rounded-full" style="width: ${Math.min(100, c.pct)}%"></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      ` : '';
+
+      box.innerHTML = `
+        <div class="grid grid-cols-1 gap-1 font-mono text-[10px]">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-400 font-sans">In 1 Serving:</span>
+            <strong class="text-white">${hasVal ? `${_formatNutAmt(numVal)} ${def.unit}` : 'No data'}</strong>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-400 font-sans">${rdaLabel}:</span>
+            <span><strong class="text-pastel-sky">${_formatNutAmt(rda)} ${def.unit}</strong> <span class="text-slate-400">(${rdaPct}% RDA)</span></span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-400 font-sans">Upper Limit (UL):</span>
+            <span class="text-right">${ulText}</span>
+          </div>
+        </div>
+        ${scaleBarHtml}
+        ${contribHtml}
+      `;
+
+      box.classList.remove('hidden');
+      if (row) row.classList.add('ring-1', 'ring-pastel-mint/60');
+      st.activeNutrientKey = nutrientKey;
+    }
+
+    if (typeof window !== 'undefined') {
+      window.renderUnifiedNutritionPanel = renderUnifiedNutritionPanel;
+      window.switchUnifiedNutritionSummaryPage = switchUnifiedNutritionSummaryPage;
+      window.toggleUnifiedNutritionSection = toggleUnifiedNutritionSection;
+      window.toggleUnifiedNutrientDetail = toggleUnifiedNutrientDetail;
+    }
 
     // ==============================================
     // CENTRAL UNIFIED FOOD & RECIPE MASTER CATALOG
@@ -2171,8 +2546,10 @@
 
       const normalizeStorage = (stor) => {
         if (!stor) return 'fridge-main';
+        if (typeof getPantryZoneMeta === 'function') return getPantryZoneMeta(stor).id;
         const s = String(stor).toLowerCase().trim();
         if (s.includes('crisp')) return 'fridge-crisper';
+        if (s.includes('door')) return 'fridge-door';
         if (s.includes('fridge') || s === 'refrigerator') return 'fridge-main';
         if (s.includes('freez') || s.includes('frozen')) return 'freezer';
         if (s.includes('count')) return 'counter';
@@ -2185,11 +2562,15 @@
         if (!u) return 'items';
         const s = String(u).toLowerCase().trim().replace(/\s+/g, ' ');
         if (s.includes('fl oz') || s.includes('fluid')) return 'fl oz';
+        if (s === 'lb' || s === 'lbs' || s.includes('pound')) return 'lb';
         if (s === 'oz' || s.includes('ounce')) return 'oz';
         if (s === 'g' || s.includes('gram')) return 'g';
         if (s === 'ml' || s.includes('milli')) return 'ml';
+        if (s === 'l' || s.includes('liter') || s.includes('litre')) return 'l';
+        if (s.includes('gal')) return 'gal';
         if (s.includes('cup')) return 'cup';
         if (s.includes('serv')) return 'servings';
+        if (s.includes('pack')) return 'pack';
         if (s.includes('bottle')) return 'bottle';
         if (s.includes('can')) return 'can';
         return 'items';
@@ -2214,6 +2595,7 @@
       }
 
       const unitVal = normalizeUnit(params.unit);
+      window._lastManualNutUnit = unitVal;
       setVal('manual-nut-unit', unitVal);
       const unitDispPkg = document.getElementById('manual-nut-unit-display-pkg');
       if (unitDispPkg) unitDispPkg.textContent = unitVal;
@@ -2341,34 +2723,22 @@
       const amtEl = document.getElementById('manual-nut-amount');
       const remEl = document.getElementById('manual-nut-amount-remaining');
 
-      // Conversion rates to grams/ml
-      const toStandard = (val, u) => {
-        if (u === 'oz') return val * 28.3495;
-        if (u === 'g') return val;
-        if (u === 'fl oz') return val * 29.5735;
-        if (u === 'ml') return val;
-        if (u === 'cup') return val * 240;
-        return null;
-      };
-      const fromStandard = (stdVal, targetU, isLiquid = false) => {
-        if (targetU === 'oz') return stdVal / 28.3495;
-        if (targetU === 'g') return stdVal;
-        if (targetU === 'fl oz') return stdVal / 29.5735;
-        if (targetU === 'ml') return stdVal;
-        if (targetU === 'cup') return stdVal / 240;
-        return null;
-      };
+      // Conversion rates separated by weight (g) vs volume (ml)
+      const weightUnits = { oz: 28.3495, g: 1, lb: 453.592 };
+      const volumeUnits = { 'fl oz': 29.5735, ml: 1, l: 1000, cup: 240, gal: 3785.41 };
 
       const convertVal = (el) => {
         if (!el || !el.value) return;
         const num = parseFloat(el.value);
         if (isNaN(num) || num <= 0) return;
-        const std = toStandard(num, oldUnit);
-        if (std != null) {
-          const converted = fromStandard(std, newUnit);
-          if (converted != null) {
-            el.value = converted >= 10 ? Math.round(converted * 10) / 10 : Math.round(converted * 100) / 100;
-          }
+        let converted = null;
+        if (weightUnits[oldUnit] && weightUnits[newUnit]) {
+          converted = (num * weightUnits[oldUnit]) / weightUnits[newUnit];
+        } else if (volumeUnits[oldUnit] && volumeUnits[newUnit]) {
+          converted = (num * volumeUnits[oldUnit]) / volumeUnits[newUnit];
+        }
+        if (converted != null) {
+          el.value = converted >= 10 ? Math.round(converted * 10) / 10 : Math.round(converted * 100) / 100;
         }
       };
 
@@ -2657,7 +3027,7 @@
       const stockStatusEl = document.getElementById('manual-nut-stock-status');
       const stockStatus = (stockStatusEl && ['have', 'half', 'low', 'out'].includes(stockStatusEl.value)) ? stockStatusEl.value : 'have';
       const unit = (document.getElementById('manual-nut-unit') || {}).value || 'items';
-      const category = (document.getElementById('manual-nut-cat') || {}).value || 'pantry_staples';
+      const category = (document.getElementById('manual-nut-cat') || {}).value || 'vegetables';
       const storage = (document.getElementById('manual-nut-storage') || {}).value || 'fridge-main';
 
       const serving = (document.getElementById('manual-nut-serving-desc') || {}).value?.trim() || '1 serving';
@@ -2826,7 +3196,13 @@
           pItem.genericName = genericName;
           pItem.amount = amount;
           pItem.stockStatus = stockStatus;
-          if (stockStatus === 'out') pItem.useMeFirst = false;
+          if (stockStatus === 'have') pItem.amountRemaining = amount;
+          else if (stockStatus === 'half') pItem.amountRemaining = Math.round(amount * 50) / 100;
+          else if (stockStatus === 'low') pItem.amountRemaining = Math.round(amount * 20) / 100;
+          else if (stockStatus === 'out') {
+            pItem.amountRemaining = 0;
+            pItem.useMeFirst = false;
+          }
           pItem.unit = unit;
           pItem.serving = serving;
           pItem.servingGrams = servingGrams;

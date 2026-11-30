@@ -2,11 +2,11 @@
 // - The app page (index.html): network-first, falls back to the cached copy when offline.
 // - Libraries from CDNs (Tailwind, Lucide, Firebase SDK, fonts): cache-first.
 // - Google sign-in, Firestore and other API traffic is never touched (always goes to the network).
-const CACHE_VERSION = 'focusflow-v153-data-health-rescan-check';
+const CACHE_VERSION = 'focusflow-v155-unified-nutrition-panel-and-rda-ul';
 const APP_SHELL = [
   './',
   './index.html',
-  './css/styles.css?v=153',
+  './css/styles.css?v=155',
   './data/family-cookbook.js?v=48',
   './data/usda-foods.js?v=138',
   './js/audio.js?v=137',
@@ -14,13 +14,13 @@ const APP_SHELL = [
   './js/sync.js?v=48',
   './js/timeline.js?v=48',
   './js/calendar-categories.js?v=48',
-  './js/kitchen.js?v=153',
-  './js/recipes.js?v=149',
+  './js/kitchen.js?v=155',
+  './js/recipes.js?v=155',
   './js/shopping.js?v=150',
   './js/chef.js?v=152',
   './js/body-profile.js?v=94',
-  './js/nutrition.js?v=153',
-  './js/barcode.js?v=153',
+  './js/nutrition.js?v=155',
+  './js/barcode.js?v=154',
   './js/health.js?v=94',
   './js/biometrics.js?v=94',
   './js/app.js?v=150',

@@ -919,8 +919,9 @@
         : '';
 
       const nutritionBtnHtml = (!isAutoPantryLeftover && !meal.isLeftovers)
-        ? `<button type="button" onclick="event.stopPropagation(); openMealNutritionBreakdown('${sectionKey}', '${meal.id}')" class="text-slate-400 hover:text-pastel-lavender p-1 rounded-lg hover:bg-dark-elevated transition shrink-0" title="View nutrition breakdown &amp; ingredient contributors">
-             <i data-lucide="pie-chart" class="w-3.5 h-3.5"></i>
+        ? `<button type="button" onclick="event.stopPropagation(); openMealNutritionBreakdown('${sectionKey}', '${meal.id}')" class="px-2.5 py-1.5 rounded-xl bg-pastel-lavender/15 hover:bg-pastel-lavender/25 border border-pastel-lavender/35 text-pastel-lavender font-bold text-[11px] flex items-center gap-1.5 transition shrink-0" title="View nutrition breakdown &amp; ingredient contributors">
+             <i data-lucide="pie-chart" class="w-4 h-4 shrink-0"></i>
+             <span>Nutrients</span>
            </button>`
         : '';
 
@@ -1951,31 +1952,12 @@
       if (fatEl) fatEl.innerHTML = `${badgeFor('fat')}${food.fat || 0}g`;
       if (fibEl) fibEl.innerHTML = `${badgeFor('fiber')}${food.fiber || 0}g`;
 
-      const profile = state.userProfile || {};
-      const macroDefs = [
-        { key: 'kcal', name: 'Energy (Calories)', unit: 'kcal', dv: profile.dailyCaloriesTarget || 2130, val: food.kcal },
-        { key: 'protein', name: 'Protein', unit: 'g', dv: profile.dailyProteinTarget || 135, val: food.protein },
-        { key: 'carbs', name: 'Total Carbohydrates', unit: 'g', dv: profile.dailyCarbsTarget || 240, val: food.carbs },
-        { key: 'fat', name: 'Total Fat', unit: 'g', dv: profile.dailyFatTarget || 71, val: food.fat },
-        { key: 'fiber', name: 'Dietary Fiber', unit: 'g', dv: profile.dailyFiberTarget || 30, val: food.fiber },
-        { key: 'water', name: 'Water / Moisture', unit: 'ml', dv: profile.dailyWaterTargetMl || 2700, val: food.water ?? food.nutrition?.water ?? unifiedRef?.water },
-        { key: 'sugar', name: 'Total Sugars', unit: 'g', dv: 50, isUpperLimit: true, val: food.sugar ?? food.nutrition?.sugar ?? unifiedRef?.sugar },
-        { key: 'satFat', name: 'Saturated Fat', unit: 'g', dv: 20, isUpperLimit: true, val: food.satFat ?? food.saturated ?? food.nutrition?.satFat ?? unifiedRef?.satFat },
-        { key: 'sodium', name: 'Sodium', unit: 'mg', dv: profile.dailySodiumTarget || 2300, isUpperLimit: true, val: food.sodium }
-      ];
-
       const micros = food.micros || food.nutrition?.micros || unifiedRef?.micros || {};
+      const mergedMicros = { ...micros };
       const standards = window.DAILY_NUTRITION_STANDARDS || {};
-
-      const macroRowsHtml = macroDefs.map(m => renderMicroBarRow(m.key, m, m.val, Boolean(verifiedMap[m.key]))).join('');
-      const vitRowsHtml = Object.keys(standards)
-        .filter(k => standards[k].type === 'vitamin')
-        .map(k => renderMicroBarRow(k, standards[k], micros[k] ?? food[k], Boolean(verifiedMap[k])))
-        .join('');
-      const minRowsHtml = Object.keys(standards)
-        .filter(k => standards[k].type === 'mineral')
-        .map(k => renderMicroBarRow(k, standards[k], micros[k] ?? food[k], Boolean(verifiedMap[k])))
-        .join('');
+      Object.keys(standards).forEach(k => {
+        if (mergedMicros[k] == null && food[k] != null) mergedMicros[k] = food[k];
+      });
 
       const usdaSource = food.usdaSupplementSource || food.nutrition?.usdaSupplementSource || '';
       const usdaBannerHtml = usdaSource ? `
@@ -1989,30 +1971,31 @@
       if (specs) {
         specs.innerHTML = `
           ${usdaBannerHtml}
-          <div class="bg-dark-base p-3 rounded-xl border border-dark-border space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="text-pastel-lavender font-bold text-[11px] uppercase tracking-wider">Macronutrients &amp; Daily Goal Contribution</span>
-              <span class="text-[10px] text-slate-400 font-mono">1 serving = ${servingDesc} (${servingGrams} g)</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-              ${macroRowsHtml}
-            </div>
-          </div>
-
-          <div class="bg-dark-base p-3 rounded-xl border border-dark-border space-y-1.5">
-            <span class="text-pastel-sky font-bold block text-[11px] uppercase tracking-wider">Essential Vitamins (13 + Choline)</span>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-48 overflow-y-auto pr-1">
-              ${vitRowsHtml}
-            </div>
-          </div>
-
-          <div class="bg-dark-base p-3 rounded-xl border border-dark-border space-y-1.5">
-            <span class="text-pastel-mint font-bold block text-[11px] uppercase tracking-wider">Essential Minerals (14)</span>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-48 overflow-y-auto pr-1">
-              ${minRowsHtml}
-            </div>
-          </div>
+          <div id="food-detail-unified-nutrition-panel"></div>
         `;
+        const foodPanelEl = document.getElementById('food-detail-unified-nutrition-panel');
+        if (foodPanelEl && typeof renderUnifiedNutritionPanel === 'function') {
+          renderUnifiedNutritionPanel(foodPanelEl, {
+            panelId: 'food',
+            nutrition: {
+              kcal: food.kcal || 0,
+              protein: food.protein || 0,
+              carbs: food.carbs || 0,
+              fat: food.fat || 0,
+              fiber: food.fiber || 0,
+              sugar: food.sugar ?? food.nutrition?.sugar ?? unifiedRef?.sugar ?? 0,
+              satFat: food.satFat ?? food.saturated ?? food.nutrition?.satFat ?? unifiedRef?.satFat ?? 0,
+              sodium: food.sodium || 0,
+              water: food.water ?? food.nutrition?.water ?? unifiedRef?.water ?? 0,
+              micros: mergedMicros
+            },
+            serving: servingDesc,
+            servingGrams,
+            metricUnit: 'g',
+            verifiedNutrients: verifiedMap,
+            showHeaderBar: true
+          });
+        }
       }
 
       const modal = document.getElementById('food-detail-modal');
@@ -3024,35 +3007,6 @@
       scalePantryDetailPortion(num);
     }
 
-    function switchPantryNutrientSummaryPage(pageIdx) {
-      const p0 = document.getElementById('pantry-nutrient-page-0');
-      const p1 = document.getElementById('pantry-nutrient-page-1');
-      const title = document.getElementById('pantry-nutrient-page-title');
-      const d0 = document.getElementById('dot-pantry-nut-0');
-      const d1 = document.getElementById('dot-pantry-nut-1');
-      if (!p0 || !p1) return;
-
-      if (pageIdx === 1) {
-        p0.classList.add('hidden');
-        p1.classList.remove('hidden');
-        if (title) {
-          title.textContent = 'Healthy Boosters';
-          title.className = 'text-[10px] font-bold text-pastel-mint uppercase tracking-wider';
-        }
-        if (d0) d0.className = 'w-2 h-2 rounded-full bg-slate-600 transition';
-        if (d1) d1.className = 'w-2 h-2 rounded-full bg-pastel-mint transition';
-      } else {
-        p1.classList.add('hidden');
-        p0.classList.remove('hidden');
-        if (title) {
-          title.textContent = 'Sugar, Sodium & Sat Fat';
-          title.className = 'text-[10px] font-bold text-slate-300 uppercase tracking-wider';
-        }
-        if (d0) d0.className = 'w-2 h-2 rounded-full bg-pastel-sky transition';
-        if (d1) d1.className = 'w-2 h-2 rounded-full bg-slate-600 transition';
-      }
-    }
-
     function logActivePantryDetailPortion() {
       if (!state.activePantryDetailItem) return;
       const scale = state.activePantryPortionScale != null ? state.activePantryPortionScale : 1.0;
@@ -3645,7 +3599,7 @@
 
       const amtInput = document.getElementById('pantry-detail-amount');
       if (amtInput) amtInput.value = (item.amount != null && item.amount !== '') ? item.amount : '';
-      setPantryDetailUnit(item.unit || 'items');
+      setPantryDetailUnit(item.unit || 'items', { skipConversion: true });
       setPantryDetailStockStatus(getPantryStockStatus(item));
 
       updatePantryDetailUseMeFirstUI(Boolean(item.useMeFirst) && getPantryStockStatus(item) !== 'out');
@@ -3810,14 +3764,6 @@
 
       closePantryDetailLogPanel();
 
-      // Ensure full nutrition breakdown inside nutrition card also starts collapsed
-      const nutPanel = document.getElementById('pantry-full-nutrition-panel');
-      const nutText = document.getElementById('text-toggle-pantry-full-nutrition');
-      const nutIcon = document.getElementById('icon-toggle-pantry-full-nutrition');
-      if (nutPanel) nutPanel.classList.add('hidden');
-      if (nutText) nutText.textContent = 'View Full Nutrition Breakdown';
-      if (nutIcon) nutIcon.setAttribute('data-lucide', 'chevron-down');
-
       const deleteBtn = document.getElementById('btn-pantry-detail-delete');
       const saveBtn = document.getElementById('btn-pantry-detail-save');
       const isPendingNew = Boolean(item.isPendingNewPantryItem);
@@ -3978,51 +3924,43 @@
       updatePantryDetailSmartExpirationTip();
     }
 
-    function setPantryDetailUnit(unitVal) {
+    function setPantryDetailUnit(unitVal, options = {}) {
       const oldUnit = (state.activePantryDetailItem && state.activePantryDetailItem.unit) || 'items';
-      if (state.activePantryDetailItem) state.activePantryDetailItem.unit = unitVal;
-      const unitInput = document.getElementById('pantry-detail-unit');
-      let mapped = unitVal || 'items';
+      let mapped = String(unitVal || 'items').toLowerCase().trim();
       if (mapped === 'item' || mapped === 'each' || mapped === 'ea' || mapped === 'count') mapped = 'items';
       if (mapped === 'serving') mapped = 'servings';
+      if (state.activePantryDetailItem) state.activePantryDetailItem.unit = mapped;
+      const unitInput = document.getElementById('pantry-detail-unit');
       if (unitInput) unitInput.value = mapped;
 
       const unitDisp = document.getElementById('pantry-detail-unit-display');
       if (unitDisp) unitDisp.textContent = mapped;
       const unitDispPkg = document.getElementById('pantry-detail-unit-display-pkg');
-      if (unitDispPkg) unitDispPkg.textContent = mapped;
+      if (unitDispPkg) unitDispPkg.textContent = mapped === 'l' ? 'L' : mapped;
 
-      // Auto-convert amount proportionally when unit is changed
+      // Auto-convert amount proportionally when user changes between compatible weight or volume units
       const amtInput = document.getElementById('pantry-detail-amount');
       const remInput = document.getElementById('pantry-detail-amount-remaining');
-      if (oldUnit !== mapped) {
-        const toStd = (v, u) => {
-          if (u === 'oz') return v * 28.3495;
-          if (u === 'g') return v;
-          if (u === 'fl oz') return v * 29.5735;
-          if (u === 'ml') return v;
-          if (u === 'cup') return v * 240;
-          return null;
-        };
-        const fromStd = (std, u) => {
-          if (u === 'oz') return std / 28.3495;
-          if (u === 'g') return std;
-          if (u === 'fl oz') return std / 29.5735;
-          if (u === 'ml') return std;
-          if (u === 'cup') return std / 240;
+      if (!options.skipConversion && oldUnit !== mapped) {
+        const weightUnits = { oz: 28.3495, g: 1, lb: 453.592 };
+        const volumeUnits = { 'fl oz': 29.5735, ml: 1, l: 1000, cup: 240, gal: 3785.41 };
+        const convertUnits = (v) => {
+          if (weightUnits[oldUnit] && weightUnits[mapped]) {
+            return (v * weightUnits[oldUnit]) / weightUnits[mapped];
+          }
+          if (volumeUnits[oldUnit] && volumeUnits[mapped]) {
+            return (v * volumeUnits[oldUnit]) / volumeUnits[mapped];
+          }
           return null;
         };
 
         if (amtInput && amtInput.value) {
           const num = parseFloat(amtInput.value);
           if (!isNaN(num) && num > 0) {
-            const std = toStd(num, oldUnit);
-            if (std != null) {
-              const converted = fromStd(std, mapped);
-              if (converted != null) {
-                amtInput.value = converted >= 10 ? Math.round(converted * 10) / 10 : Math.round(converted * 100) / 100;
-                if (state.activePantryDetailItem) state.activePantryDetailItem.amount = parseFloat(amtInput.value);
-              }
+            const converted = convertUnits(num);
+            if (converted != null) {
+              amtInput.value = converted >= 10 ? Math.round(converted * 10) / 10 : Math.round(converted * 100) / 100;
+              if (state.activePantryDetailItem) state.activePantryDetailItem.amount = parseFloat(amtInput.value);
             }
           }
         }
@@ -4030,13 +3968,10 @@
         if (remInput && remInput.value) {
           const numRem = parseFloat(remInput.value);
           if (!isNaN(numRem) && numRem > 0) {
-            const stdRem = toStd(numRem, oldUnit);
-            if (stdRem != null) {
-              const convertedRem = fromStd(stdRem, mapped);
-              if (convertedRem != null) {
-                remInput.value = convertedRem >= 10 ? Math.round(convertedRem * 10) / 10 : Math.round(convertedRem * 100) / 100;
-                if (state.activePantryDetailItem) state.activePantryDetailItem.amountRemaining = parseFloat(remInput.value);
-              }
+            const convertedRem = convertUnits(numRem);
+            if (convertedRem != null) {
+              remInput.value = convertedRem >= 10 ? Math.round(convertedRem * 10) / 10 : Math.round(convertedRem * 100) / 100;
+              if (state.activePantryDetailItem) state.activePantryDetailItem.amountRemaining = parseFloat(remInput.value);
             }
           }
         }
@@ -4092,6 +4027,16 @@
         if (uVal === 'item' || uVal === 'each' || uVal === 'ea' || uVal === 'count') uVal = 'items';
         if (uVal === 'serving') uVal = 'servings';
         item.unit = uVal;
+      }
+
+      // Sync amountRemaining with current amount + stockStatus
+      if (item.stockStatus === 'out') item.amountRemaining = 0;
+      else if (item.stockStatus === 'low') item.amountRemaining = Math.round((item.amount || 1) * 20) / 100;
+      else if (item.stockStatus === 'half') item.amountRemaining = Math.round((item.amount || 1) * 50) / 100;
+      else item.amountRemaining = item.amount || 1;
+
+      if (item.barcode && typeof saveCustomBarcodeItem === 'function') {
+        saveCustomBarcodeItem(item.barcode, { ...item, barcode: item.barcode });
       }
 
       if (item.isPendingNewPantryItem) {
@@ -5811,9 +5756,7 @@ RULES:
       window.setPantryFormatFilter = setPantryFormatFilter;
       window.setPantryDetailFormat = setPantryDetailFormat;
       window.openManualNutritionForLoggedFood = openManualNutritionForLoggedFood;
-      window.switchPantryMicroTab = switchPantryMicroTab;
       window.togglePantryDetailNutritionCard = togglePantryDetailNutritionCard;
-      window.togglePantryFullNutritionBreakdown = togglePantryFullNutritionBreakdown;
       window.openManualNutritionModalForActivePantryItem = openManualNutritionModalForActivePantryItem;
       window.renderMicroBarRow = renderMicroBarRow;
       window.scalePantryDetailPortion = scalePantryDetailPortion;

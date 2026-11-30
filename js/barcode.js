@@ -1471,8 +1471,35 @@ Return ONLY a valid JSON object (no markdown, no backticks, no markdown code blo
         setVal('manual-nut-barcode', product.barcode || '');
         setVal('manual-nut-name', product.name);
         setVal('manual-nut-brand', product.brand || '');
-        setVal('manual-nut-amount', product.amount || 1);
-        setVal('manual-nut-unit', product.unit || 'items');
+        const scanAmt = parseFloat(product.amount);
+        if (!isNaN(scanAmt) && scanAmt > 0) {
+          setVal('manual-nut-amount', scanAmt);
+        }
+        const rawScanUnit = String(product.unit || '').toLowerCase().trim();
+        let resolvedScanUnit = '';
+        if (rawScanUnit.includes('fl oz') || rawScanUnit.includes('fluid')) resolvedScanUnit = 'fl oz';
+        else if (rawScanUnit === 'lb' || rawScanUnit === 'lbs' || rawScanUnit.includes('pound')) resolvedScanUnit = 'lb';
+        else if (rawScanUnit === 'oz' || rawScanUnit.includes('ounce')) resolvedScanUnit = 'oz';
+        else if (rawScanUnit === 'g' || rawScanUnit.includes('gram')) resolvedScanUnit = 'g';
+        else if (rawScanUnit === 'ml' || rawScanUnit.includes('milli')) resolvedScanUnit = 'ml';
+        else if (rawScanUnit === 'l' || rawScanUnit.includes('liter')) resolvedScanUnit = 'l';
+        else if (rawScanUnit.includes('gal')) resolvedScanUnit = 'gal';
+        else if (rawScanUnit.includes('cup')) resolvedScanUnit = 'cup';
+        else if (rawScanUnit.includes('serv')) resolvedScanUnit = 'servings';
+        else if (rawScanUnit.includes('pack')) resolvedScanUnit = 'pack';
+        else if (rawScanUnit.includes('bottle')) resolvedScanUnit = 'bottle';
+        else if (rawScanUnit.includes('can')) resolvedScanUnit = 'can';
+        else if (rawScanUnit) resolvedScanUnit = 'items';
+        if (resolvedScanUnit) {
+          setVal('manual-nut-unit', resolvedScanUnit);
+          window._lastManualNutUnit = resolvedScanUnit;
+          const unitDispPkg = document.getElementById('manual-nut-unit-display-pkg');
+          if (unitDispPkg) unitDispPkg.textContent = resolvedScanUnit;
+        }
+        setVal('manual-nut-serving-desc', serving);
+        setVal('manual-nut-serving-grams', servingGrams);
+        setVal('manual-nut-servings-per-container', servingsPerContainer);
+        if (product.format) setVal('manual-nut-format', product.format);
         setVal('manual-nut-cat', cat);
         setVal('manual-nut-storage', stor);
         setVal('manual-nut-kcal', kcal);
@@ -1503,7 +1530,14 @@ Return ONLY a valid JSON object (no markdown, no backticks, no markdown code blo
         }
         alertBox(`Added "${product.name}" to recipe ingredients.`, "Barcode Added");
       } else if (barcodeScannerContext === 'pantry') {
-        const remAmt = (typeof product.amountRemaining === 'number' && product.amountRemaining >= 0) ? product.amountRemaining : amount;
+        const stockStatus = ['have', 'half', 'low', 'out'].includes(product.stockStatus) ? product.stockStatus : 'have';
+        let remAmt = (typeof product.amountRemaining === 'number' && product.amountRemaining >= 0) ? product.amountRemaining : null;
+        if (remAmt == null) {
+          if (stockStatus === 'half') remAmt = Math.round(amount * 50) / 100;
+          else if (stockStatus === 'low') remAmt = Math.round(amount * 20) / 100;
+          else if (stockStatus === 'out') remAmt = 0;
+          else remAmt = amount;
+        }
         const formatState = product.format || inferFoodFormat(product.name, stor, cat);
         const genericName = product.genericName || (typeof extractGenericFoodName === 'function' ? extractGenericFoodName(product.name, product.brand) : product.name);
         state.pantry.push({
@@ -1516,6 +1550,7 @@ Return ONLY a valid JSON object (no markdown, no backticks, no markdown code blo
           format: formatState,
           amount: amount,
           amountRemaining: remAmt,
+          stockStatus: stockStatus,
           unit: unit,
           kcal: kcal,
           protein: protein,

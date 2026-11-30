@@ -22,6 +22,7 @@ Before touching any code:
    - Restrict all file inspections strictly inside the `FocusFlow/` directory (plus **read-only** lookups in `../ADHD and OCD Research/` per `.agents/rules/adhd-ocd-guardrails.md`) so security alerts for external reads never trigger. Never edit, create, or delete anything in `ADHD and OCD Research/`.
 4. **Ask for Approval:** End with: *"Would you like me to proceed with this solution?"*
 5. **WAIT:** Do not touch any code until the user explicitly says YES or approves.
+6. **Standing Exception (Auto-Fix Clear Bugs Found During Verification):** Once a task is approved and you are implementing or verifying it, you may automatically fix objective, unambiguous bugs discovered during verification (such as console/JS errors, dead or broken buttons, data-saving mismatches, or iPhone 15 clipping/overflow) and clearly report what was fixed. New user requests, visual redesigns, or behavioral changes with multiple design choices still require diagnosis and approval first.
 
 ---
 
@@ -219,6 +220,9 @@ Before changing ANY code:
 4. **ASK FOR APPROVAL:** End your response by asking the user:
    > *"Would you like me to proceed with this solution?"*
    **WAIT** for the user's explicit approval before touching any files.
+5. **Standing Exception — Auto-Fix Clear Bugs Found During Verification:**
+   - Once the user has approved your task and you are implementing or verifying it, you have standing permission to automatically fix objective, unambiguous bugs uncovered along the way (e.g., JavaScript/console errors, dead or broken buttons, data-saving bugs, or iPhone 15 horizontal overflow/clipping), test them, and summarize what was fixed in your response.
+   - Diagnosis and explicit user approval are still **strictly required** for any new user prompt, feature addition, visual redesign, or behavioral change where multiple design options exist.
 
 ### Rule 2: Run Tests After Making Changes & Register Fixed Bugs
 After the user approves your plan and you make the changes:

@@ -3189,7 +3189,8 @@
       }
 
       if (activeManualNutritionContext && activeManualNutritionContext.isPantryEdit && activeManualNutritionContext.pantryItemId) {
-        const pItem = (state.pantry || []).find(p => p.id === activeManualNutritionContext.pantryItemId);
+        const pItem = (state.pantry || []).find(p => p.id === activeManualNutritionContext.pantryItemId)
+          || (state.activePantryDetailItem && state.activePantryDetailItem.id === activeManualNutritionContext.pantryItemId ? state.activePantryDetailItem : null);
         if (pItem) {
           pItem.name = name;
           pItem.brand = brand;
@@ -3231,10 +3232,12 @@
             saveCustomBarcodeItem(effectiveBarcode, { ...product, barcode: effectiveBarcode, isVerified: hasAnyVerified, schemaVersion: 2 });
           }
 
-          saveAppState();
-          renderPantry();
+          if (!pItem.isPendingNewPantryItem) {
+            saveAppState();
+            renderPantry();
+          }
           if (typeof openPantryItemDetailModal === 'function') {
-            openPantryItemDetailModal(pItem.id);
+            openPantryItemDetailModal(pItem.isPendingNewPantryItem ? pItem : pItem.id);
           }
           closeManualNutritionModal();
           alertBox(`Updated nutritional profile for "${name}" with complete macro and micronutrients!`, "Nutrition Saved");
